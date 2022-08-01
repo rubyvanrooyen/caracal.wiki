@@ -327,6 +327,57 @@ run compute_calibration_solutions.py
 ```
 
 
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td colspan="2">Apply calibration to target</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+transform__target:
+  enable: true
+  label_out: corr
+  field: target
+  split_field:
+    enable: true
+    chan_avg: 4
+    otfcal:
+      enable: true
+      label_cal: 1gc
+      interpolation:
+        delay_cal: nearest
+        bp_cal: nearest
+        gain_cal: linear
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+ktable='G330-1625501775_sdp_l0-1gc_secondary.K1'
+gtable='G330-1625501775_sdp_l0-1gc_primary_append-0.G1'
+btable='G330-1625501775_sdp_l0-1gc_primary.B1'
+ftable='G330-1625501775_sdp_l0-1gc_secondary.F0'
+applycal(vis=msfile, field='G330.89-0.36', gaintable=[ftable,btable,ktable], gainfield=['J1726-5529','J1939-6342','J1726-5529'], interp=['linear', 'nearest', 'nearest'], calwt=False, applymode='calflag')
+msfile='1625501775_sdp_l0-G330_89_0_36-corr.ms'
+split(vis=msfile, outputvis='wb_G330.89-0.36.ms', field='G330.89-0.36', datacolumn='corrected')
+</pre>
+</tr>
+
+</table>
+
+To calculate the calibration solutions from the `msfilename-cal.ms` calibrator dataset 
+```
+caracal -sw transform__target -ew transform__target -c run-caracal-config.yml
+```
+
+While CASA instructions will be executed within the CASA environment
+```
+run apply_calibration.py
+```
 
 
 ## Data Inspection
