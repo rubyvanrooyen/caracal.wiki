@@ -24,17 +24,13 @@ Typically include standard shadowing and known RFI channel flagging, removing pe
 * Finally antenna based or cross calibration
 
 <table>
-    <thead>
-        <tr>
-            <th>CARACal</th>
-            <th>CASA</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td colpan=2>Extract observed data</td>
-        </tr>
-    </tbody>
+  <tr>
+    <td>CARACal</td>
+    <td>CASA</td>
+  </tr>
+  <tr>
+    <td colspan="2">Extract observed data</td>
+  </tr>
 </table>
 
 ## Data Inspection
