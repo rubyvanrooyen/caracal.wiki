@@ -1,4 +1,4 @@
-
+To initiate a CASA bandpass calibration run using the BPOLY calibration option, 
 
 
 
