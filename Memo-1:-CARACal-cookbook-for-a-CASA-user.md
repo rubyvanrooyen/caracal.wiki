@@ -10,6 +10,8 @@ Because of Stimela's dockerised container approach, it is also easier to update 
 This memo summarises the relation between CASA processing commands and CARACal config workers as guidelines to construct processing pipelines for both wide band and narrowband data.
 The reader is referred to the recommended CARACal workflows that can be found as part of the Caracal documentation, with the suggested workflows forming part of the data reduction discussions.
 
+
+
 ## Flagging and calibration
 
 ## Data Inspection
