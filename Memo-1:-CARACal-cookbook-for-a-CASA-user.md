@@ -23,7 +23,19 @@ This step can be a set of Stimela workers or a single worker grouping associated
 Typically include standard shadowing and known RFI channel flagging, removing per antenna auto-correlations, as well as additional bad data channels and time ranges identified for flagging by manual inspection of calibrator data.
 * Finally antenna based or cross calibration
 
-
+<table>
+    <thead>
+        <tr>
+            <th>CARACal</th>
+            <th>CASA</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td colpan=2>Extract observed data</td>
+        </tr>
+    </tbody>
+</table>
 
 ## Data Inspection
 
