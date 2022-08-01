@@ -108,19 +108,17 @@ clearcal(cal_msfile)
 </pre>
 </tr>
 
-<tr>
-<td>
-<pre>
-# apply transform using caracal
-caracal -sw transform__calibrators -ew prep__calibrators -c run-caracal-config.yml
-# caracal cal data MS: msfilename-cal.ms
-</pre>
-</tr>
-
 </table>
 
+To apply the transform using CARACal and create the prepped output MS file `msfilename-cal.ms`
+```
+caracal -sw transform__calibrators -ew prep__calibrators -c run-caracal-config.yml
+```
 
-
+While CASA instructions will be executed within the CASA environment
+```
+run extract_and_prep_calibrators.py
+```
 
 <table>
 <tr>
@@ -219,15 +217,114 @@ flagdata(vis=cal_msfile, mode='manual', antenna='m054', action='apply')
 </pre>
 </tr>
 
+</table>
+
+To flag the calibrators in the `msfilename-cal.ms` calibrator dataset 
+```
+caracal -sw flag__calibrators -ew flag__cal_manual -c run-caracal-config.yml
+```
+
+While CASA instructions will be executed within the CASA environment
+```
+run flagging_calibrators.py
+```
+
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td colspan="2">Cross calibration</td>
+</tr>
+
 <tr>
 <td>
 <pre>
-# flag calibrator dataset
-caracal -sw flag__calibrators -ew flag__cal_manual -c run-caracal-config.yml
+crosscal:
+  enable: true
+  label_in: cal
+  label_cal: 1gc
+  uvrange: '>150'
+  set_model:
+    enable: true
+    meerkat_skymodel: false
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+flux_cal='J1939-6342'
+setjy(vis=cal_msfile, field=flux_cal, fluxdensity=-1, standard='Perley-Butler 2010',reffreq='1.400000GHz')
+</pre>
+</tr>
+
+<tr>
+<td>
+<pre>
+  primary:
+    reuse_existing_gains: true
+    order: KGBAKGB
+    combine: ["scan,field", "", "scan,field", null, "", "", ""]
+    solint: [inf, inf, inf, null, int, int, inf]
+    calmode: [ap, p, null, null, ap, ap, null]
+    b_fillgaps: 70
+    plotgains: true
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+gaincal(vis=cal_msfile, caltable=ktable, field=flux_cal, refant='m022,m023,m024', gaintype='K', solint='inf', combine='scan,field', minsnr=3.0)
+gaincal(vis=cal_msfile, caltable=gtable0, field=bp_cal, refant='m022,m023,m024', gaintype='G', spw='', calmode='p', solint='inf', minsnr=3.0, solnorm=True, gaintable=[ktable], interp='nearest')
+bandpass(vis=cal_msfile, caltable=btable, field=bp_cal, refant='m022,m023,m024', bandtype='B', solint='inf', combine='scan, field', minsnr=3, solnorm=True, gaintable=[gtable0,ktable], interp=['nearest', 'nearest'])
+gaincal(vis=cal_msfile, caltable=gtable, field=bp_cal, refant='m022,m023,m024', gaintype='G', calmode='ap', solint='inf', combine='spw', append=False, minsnr=3, solnorm=False, gaintable=[btable,ktable], interp=['nearest', 'nearest'])
+</pre>
+</tr>
+
+<tr>
+<td>
+<pre>
+  secondary:
+    reuse_existing_gains: true
+    order: KGAKFI
+    apply: B
+    combine: ["scan,field", "", null, "", "", null]
+    solint: [inf, inf, null, 60s, 60s, null]
+    calmode: [ap, ap, null, ap, ap, null]
+    plotgains: true
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+gaincal(vis=cal_msfile, caltable=gtable, field=gain_cal, refant="m022,m023,m024", gaintype='G', calmode='ap', solint='inf', combine='spw', append=True, minsnr=3, solnorm=False, gaintable=[btable,ktable], interp=['nearest', 'nearest'])
+fluxscale(vis=cal_msfile, caltable=gtable, fluxtable=ftable, reference=flux_cal, transfer=gain_cal)
+</pre>
+</tr>
+
+<tr>
+<td>
+<pre>
+  apply_cal:
+    applyto:
+      - fcal
+      - bpcal
+      - gcal
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+applycal(vis=msfile, field=flux_cal, gaintable=[gtable,btable,ktable], gainfield=[flux_cal,flux_cal,flux_cal], interp=['nearest', 'nearest', 'nearest'], calwt=False, applymode='calflag')
+applycal(vis=msfile, field=gain_cal, gaintable=[ftable,btable,ktable], gainfield=[gain_cal,flux_cal,flux_cal], interp=['nearest', 'nearest', 'nearest'], calwt=False, applymode='calflag')
 </pre>
 </tr>
 
 </table>
+
+To calculate the calibration solutions from the `msfilename-cal.ms` calibrator dataset 
+```
+caracal -sw crosscal -ew crosscal -c run-caracal-config.yml
+```
+
+While CASA instructions will be executed within the CASA environment
+```
+run compute_calibration_solutions.py
+```
 
 
 
