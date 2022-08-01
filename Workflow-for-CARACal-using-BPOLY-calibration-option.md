@@ -4,9 +4,9 @@ To initiate a CASA bandpass calibration run using the BPOLY calibration option,
 
 
 
-Since BPOLY caltable structure is not yet available in mstransform, the whole MS has to be used during calibration so that applycal can be applied before target extraction
+Since the BPOLY caltable structure is not yet available in `mstransform`, the whole MS has to be used during calibration so that the `crosscal` worker can be used to run `applycal` on the calibrators as well as the target before target extraction
 
-Workflow
+An example workflow will look something as follows
 ```
 # setup work directory structure
 caracal -c <caracal_config>.yml -ew obsconf
