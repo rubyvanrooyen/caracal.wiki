@@ -1,3 +1,27 @@
+## Discussion
+
+The implementation of the BPOLY calibration uses the new CASA table format and some applications are still in development.
+This is a temporary limitation, but requires a more clunky workflow for the moment.
+The biggest drawback is that calibration of the target requires the full data set, which is very large for the 32K MeerKAT data.
+Running a single config tends to run into resource issues, initial investigation indicate a two step approach to be more successful.
+
+To calculate and inspect calibration solutions plus flagging, extract a calibrators only solution from the larger dataset.
+* Calibration solutions and inspection      
+`caracal -c run-3c39-32k-calib.yml`
+* Apply calibration using CASA for the moment    
+`applycal(vis="1627186165_sdp_l0.ms",field="J0408-6545",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_primary.K1', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_primary.G1'],gainfield=['nearest', 'nearest', 'nearest'],interp=['linear', 'linear', 'linear'])`    
+`applycal(vis="1627186165_sdp_l0.ms",field="J0108+0134",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_secondary.K1', '3C39_comet-1627186165_sdp_l0-1gc_secondary.G0'],gainfield=['J0408-6545', 'J0108+0134', 'J0108+0134'],interp=['linear', 'linear', 'linear'])`    
+`applycal(vis="1627186165_sdp_l0.ms", field="3c39", gaintable=['3C39_comet-1627186165_sdp_l0-1gc_secondary.K1', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet_OH-1627186165_sdp_l0-1gc_secondary.F0'], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'])`
+
+
+* Target extraction and data analysis    
+`caracal -c run-3c39-32k-target.yml`
+
+
+If resources are available or for smaller data sets, `add_here.yml` is an example CARACal configuration including both calibration and target analysis.
+
+
+## Calibration
 When the target field has continuum emission of similar or greater strength to the bandpass calibrator, a noisy per/channel bandpass solution will transfer the noise into the continuum field.
 Thus a solution-type of 'BPOLY' should be used or smoothing options investigated.    
 The order of the polynomials for amplitude and phase can be set separately.
@@ -32,6 +56,8 @@ crosscal:
     degphase: 3
     visnorm: false
 ```
+
+# Workflow
 
 Since the BPOLY caltable structure is not yet available in `mstransform`, the whole MS has to be used during calibration so that the `crosscal` worker can be used to run `applycal` on the calibrators as well as the target before target extraction
 
