@@ -5,18 +5,41 @@ General convention is that a solution-type of 'BPOLY' should be used or smoothin
 
 If possible the easier solution is to select bandpass smoothing option
 
-   
+
+
+When required, a BPOLY calibration option is also available.
 The order of the polynomials for amplitude and phase can be set separately.
 This can be determined by inspection of the time-averaged visibility data on the bandpass calibrator, with an initial, through away phase calibration applied if there is significant phase drift.
 A low order polynomial is expected to be sufficient.
 
-
-
-
-The implementation of the BPOLY calibration uses the new CASA table format and some applications are still in development.
+At the time of writing this memo, the implementation of the BPOLY calibration uses the new CASA table format and some applications are still in development.
 This is a temporary limitation, but requires a more clunky workflow for the moment.
 The biggest drawback is that calibration of the target requires the full data set, which is very large for the 32K MeerKAT data.
 Running a single config tends to run into resource issues, initial investigation indicate a two step approach to be more successful.
+
+
+## Bandpass calibration using a smoothing window
+Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the CARACal cookbook (<add link here>) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
+Basic definition requires setting the size of the smoothing window:
+```
+crosscal:
+  …
+  primary:
+    reuse_existing_gains: true
+    order: KGBAKGB
+    combine: ["scan", "spw", "scan,spw", null, "", "", "scan,spw"]
+    solint: [inf, inf, inf, null, int, int, inf]
+    calmode: [ap, ap, ap, null, ap, ap, ap]
+    b_fillgaps: 70
+    b_smoothwindow: 32
+```
+
+
+
+## Bandpass calibration using BPOLY
+
+
+
 
 To calculate and inspect calibration solutions plus flagging, extract a calibrators only solution from the larger dataset.
 * Calibration solutions and inspection      
