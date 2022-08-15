@@ -19,7 +19,7 @@ Running a single config tends to run into resource issues, initial investigation
 
 
 ## Bandpass calibration using a smoothing window
-Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the CARACal cookbook (<add link here>) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
+Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the CARACal cookbook (`add link here`) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
 Basic definition requires setting the size of the smoothing window:
 ```
 crosscal:
