@@ -40,6 +40,27 @@ crosscal:
     b_smoothwindow: 32
 ```
 
+
+<table>
+<tr>
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_bandpass.png" align="left" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+  </td>
+
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+  </td>
+
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" align="left" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+  </td>
+</tr>
+<tr>
+<td colspan="3">Figure 1: Bandpass solutions with smoothing window. Left shows the uncalibrated data of the flux calibrator J0408-6545, and right is the corrected bandpass after applying the calibration solution (middle) was applied.</td>
+</tr>
+</table>
+
+
 <table>
 <tr>
   <td colspan="2" align="center">
