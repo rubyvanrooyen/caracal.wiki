@@ -40,22 +40,23 @@ crosscal:
     b_smoothwindow: 32
 ```
 
-![Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)
-Figure 1: Bandpass solution with smoothing window
-
-<table style="padding:10px">
-  <tr>
-    <td> 
-         <img src="[Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)"  alt="1" width = 279px height = 496px ></td>
-
-  </tr>
-</table>
-
 <table>
 <tr>
-<td>![Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)</td>
+  <td colspan="2" align="center">
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+  </td>
 </tr>
 <tr>
+<td colspan="2">Figure 1: Bandpass solution with smoothing window</td>
+</tr>
+
+<tr>
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" align="left" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+  </td>
+</tr>
+<tr>
+<td>Figure 1: Bandpass solution with smoothing window</td>
 <td>Figure 1: Bandpass solution with smoothing window</td>
 </tr>
 </table>
