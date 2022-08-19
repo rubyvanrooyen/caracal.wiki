@@ -40,6 +40,17 @@ crosscal:
     b_smoothwindow: 32
 ```
 
+![Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)
+Figure 1: Bandpass solution with smoothing window
+
+<table style="padding:10px">
+  <tr>
+    <td> 
+         <img src="[Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)"  alt="1" width = 279px height = 496px ></td>
+
+  </tr>
+</table>
+
 <table>
 <tr>
 <td>![Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)</td>
