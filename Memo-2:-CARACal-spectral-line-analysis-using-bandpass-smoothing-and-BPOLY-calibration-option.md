@@ -1,7 +1,18 @@
 # Discussion
 
+MeerKAT has two narrow band zoom modes that can be used for spectral line observations.
+The wider of the zoom modes has a total bandwidth of 107MHz, while the very narrow zoom mode has a total bandwidth of only 54MHz.
+Data from both these modes are channelised to 32768 channels.
+Given the small total bandpass of the zoom modes compared with the 856MHz total bandwidth of wide band observations, the modes can be focused around the frequencies of the spectral lines of interest and in general, very basic flagging is required unlike the extensive flagging required by wide band data.
+The spectral line data used for the implementation of the BPOLY calibration in CARACal are 54MHz zoom mode observations of the 1665MHz and 1667MHz lines of strong OH masers.
+
 When the target field has continuum emission of similar or greater strength to the bandpass calibrator, a noisy per/channel bandpass solution will transfer the noise into the continuum field.
 General convention is that a solution-type of 'BPOLY' should be used or smoothing options investigated.
+
+At the time of writing this memo, the implementation of the BPOLY calibration uses the new CASA table format and some applications are still in development.
+This is a temporary limitation, but requires a more clunky workflow for the moment.
+The biggest drawback is that calibration of the target requires the full data set, which is very large for the 32K MeerKAT data.
+Running a single config tends to run into resource issues, initial investigation indicate a two step approach to be more successful.
 
 If possible the easier solution is to select bandpass smoothing option
 
@@ -11,13 +22,9 @@ This can be determined by inspection of the time-averaged visibility data on the
 A low order polynomial is expected to be sufficient.    
 `Insert example bandpass plotms here`
 
-At the time of writing this memo, the implementation of the BPOLY calibration uses the new CASA table format and some applications are still in development.
-This is a temporary limitation, but requires a more clunky workflow for the moment.
-The biggest drawback is that calibration of the target requires the full data set, which is very large for the 32K MeerKAT data.
-Running a single config tends to run into resource issues, initial investigation indicate a two step approach to be more successful.
+# Bandpass
 
-
-# Bandpass calibration using a smoothing window
+## Bandpass calibration using a smoothing window
 Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the CARACal cookbook (`add link here`) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
 Basic definition requires setting the size of the smoothing window:
 ```
@@ -33,18 +40,39 @@ crosscal:
     b_smoothwindow: 32
 ```
 
+To inspect the bandpass calibration results average the data over all scans and spws
 ```
-plotms(vis=msfile, xaxis='freq', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgtime='13405', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr', plotrange=[-1, -1, -180, 180])
-plotms(vis=msfile, xaxis='freq', yaxis='phase', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgtime='13405', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr', plotrange=[-1, -1, -180, 180])
+plotms(vis=msfile, xaxis='freq', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
+plotms(vis=msfile, xaxis='freq', yaxis='phase', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
+```
 
-plotms(vis=msfile, xaxis='freq', yaxis='amp', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgtime='13405', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr')
-plotms(vis=msfile, xaxis='freq', yaxis='amp', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgtime='13405', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr')
+
+```
+plotms(vis=msfile, xaxis='freq', yaxis='amp', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
+plotms(vis=msfile, xaxis='freq', yaxis='amp', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
+
+```
+
+```
+plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgchannel='4096', averagedata=True, avgbaseline=True, coloraxis='corr', iteraxis='scan')
+
+plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgchannel='4096', averagedata=True, avgbaseline=True, coloraxis='corr')
+plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgchannel='4096', averagedata=True, avgbaseline=True, coloraxis='corr')
+
+plotms(vis=msfile, xaxis='time', yaxis='amp', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgchannel='4096', averagedata=True, avgbaseline=True, coloraxis='corr')
+```
+
+
+
+```
+plotms(vis=msfile, xaxis='freq', yaxis='amp', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
+plotms(vis=msfile, xaxis='freq', yaxis='amp', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
 
 plotms(vis=msfile, xaxis='time', yaxis='amp', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgchannel='4096', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr', iteraxis='scan')
 plotms(vis=msfile, xaxis='time', yaxis='amp', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgchannel='4096', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr', iteraxis='scan')
 
-plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgchannel='4096', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr', iteraxis='scan')
-plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn='corrected', field='J0408-6545', avgchannel='4096', averagedata=True, avgscan=True, avgbaseline=True, coloraxis='corr', iteraxis='scan')
+
+plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgchannel='4096', averagedata=True, avgbaseline=True, coloraxis='corr', iteraxis='scan')
 
 ```
 
@@ -65,7 +93,7 @@ plotms(vis=msfile, xaxis='time', yaxis='phase', correlation='XX,YY', ydatacolumn
 
 
 
-# Bandpass calibration using BPOLY
+## Bandpass calibration using BPOLY
 Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
 A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
 Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
