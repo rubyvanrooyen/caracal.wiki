@@ -40,6 +40,16 @@ crosscal:
     b_smoothwindow: 32
 ```
 
+<table>
+<tr>
+<td>![Bandpass solution using bandpass smoothing](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png)</td>
+</tr>
+<tr>
+<td>Figure 1: Bandpass solution with smoothing window</td>
+</tr>
+</table>
+
+
 To inspect the bandpass calibration results average the data over all scans and spws
 ```
 plotms(vis=msfile, xaxis='freq', yaxis='phase', correlation='XX,YY', ydatacolumn='data', field='J0408-6545', avgtime='13405', averagedata=True, avgbaseline=True, avgscan=True, coloraxis='corr')
