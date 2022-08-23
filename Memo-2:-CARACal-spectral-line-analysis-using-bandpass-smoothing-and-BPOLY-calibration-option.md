@@ -25,7 +25,7 @@ A low order polynomial is expected to be sufficient.
 # Bandpass
 
 ## Bandpass calibration using a smoothing window
-Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the ]CARACal cookbook](https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
+Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the [CARACal cookbook](https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
 Basic definition requires setting the size of the smoothing window:
 ```
 crosscal:
@@ -65,7 +65,33 @@ Images show the data averaged over all scans and spws.
 
 ## Bandpass calibration using BPOLY fitting
 
-For the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.
+Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
+A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
+Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
+You may especially need to play with `degamp` and `degphase`.
+The images in Figure 1 show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.
+
+Note here the `combine='scan'` is selected to average together the `bpcal` scans.
+To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
+
+```
+crosscal:
+  …
+  primary:
+    reuse_existing_gains: true
+    order: KGPAKGP
+    combine: ["scan", "spw", "scan,spw", null, "", "", "scan,spw"]
+    solint: [inf, inf, inf, null, int, int, inf]
+    calmode: [ap, ap, ap, null, ap, ap, ap]
+    b_fillgaps: 70
+    degamp: 9
+    degphase: 3
+    visnorm: false
+```
+
+To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.
+Calibration tables found in output folder: `<stimelamount>/caltables/<tablename>.P?`
+
 
 
 <table>
@@ -90,30 +116,9 @@ For the narrow 54MHz zoom mode the passband is relative flat and a linear or qua
 
 
 ## Bandpass calibration using BPOLY
-Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
-A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
-Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
-You may especially need to play with `degamp` and `degphase`.
-While the `combine='scan'` is needed to average together the `bpcal` scans.
-To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
 
-To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.
-Calibration tables found in output folder: `<stimelamount>/caltables/<tablename>.P?`
 
-```
-crosscal:
-  …
-  primary:
-    reuse_existing_gains: true
-    order: KGPAKGP
-    combine: ["scan", "spw", "scan,spw", null, "", "", "scan,spw"]
-    solint: [inf, inf, inf, null, int, int, inf]
-    calmode: [ap, ap, ap, null, ap, ap, ap]
-    b_fillgaps: 70
-    degamp: 9
-    degphase: 3
-    visnorm: false
-```
+
 
 Large data sets from the 32K mode are time consuming to process with CASA.
 The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
