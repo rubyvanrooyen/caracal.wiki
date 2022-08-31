@@ -81,32 +81,9 @@ crosscal:
 Note here the `combine='scan'` is selected to average together the `bpcal` scans.
 To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
 
+**Calibration solutions**    
 
-For the narrow 54MHz zoom mode the passband is relative flat and the bandpass calibration solutions are similarly clean.
-Correction obtained to the passband after application of the bandpass calibration solutions are shown in Figure 1.
-Images show the data averaged over all scans and spws.
-<table>
-<tr>
-  <td>
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_bandpass.png" align="left" alt="Uncalibrated spectrum" width = 279px></a>
-  </td>
-
-  <td>
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
-  </td>
-
-  <td>
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" align="left" alt="Corrected spectrum" width = 279px></a>
-  </td>
-</tr>
-<tr>
-<td colspan="3">Figure 1: Bandpass solutions with smoothing window. Left shows the uncalibrated data of the flux calibrator J0408-6545, and right is the corrected bandpass after applying the calibration solution (middle) was applied.</td>
-</tr>
-</table>
-
-
-
-
+Phase over frequency:
 <table>
 <tr>
   <td colspan="2" align="center">
@@ -127,11 +104,38 @@ Images show the data averaged over all scans and spws.
 </tr>
 </table>
 
+Amplitude over frequency
+
+
+**Calibration correction**    
+For the narrow 54MHz zoom mode the passband is relative flat and the bandpass calibration solutions are similarly clean.
+Correction obtained to the passband after application of the bandpass calibration solutions are shown in Figure 1.
+Images show the data averaged over all scans and spws.
+<table>
+<tr>
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_bandpass.png" align="left" alt="Uncalibrated spectrum" width = 279px></a>
+  </td>
+
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution" width = 279px></a>
+  </td>
+
+  <td>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" align="left" alt="Corrected spectrum" width = 279px></a>
+  </td>
+</tr>
+<tr>
+<td colspan="3">Figure 1: Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results.. Left shows the uncalibrated data of the flux calibrator J0408-6545, and right is the corrected bandpass after applying the calibration solution (middle) was applied.</td>
+</tr>
+</table>
+
+
+
+
+
 
 ## Bandpass calibration using BPOLY
-
-
-
 
 Large data sets from the 32K mode are time consuming to process with CASA.
 The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
