@@ -22,26 +22,34 @@ This can be determined by inspection of the time-averaged visibility data on the
 A low order polynomial is expected to be sufficient.    
 
 
-# Bandpass
-
-**Bandpass calibration using a smoothing window**:    
-Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the [CARACal cookbook](https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
-Basic definition requires setting the size of the smoothing window (Table 1).
-
-**Bandpass calibration using BPOLY fitting**:    
+# Bandpass correction
 Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
 A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
 Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
-You may especially need to play with `degamp` and `degphase`.
-The images in Figure 1 show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.    
-To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.
-Calibration tables found in output folder: `<stimelamount>/caltables/<tablename>.P?`
+
+Note here the `combine='scan'` is selected to average together the `bpcal` scans.
+To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
 
 
 <table>
 <tr>
 <td>BP smoothing</td>
 <td>CASA BPOLY</td>
+</tr>
+
+<tr>
+<td>
+Refer to the <a href="https://caracal.readthedocs.io/en/latest/">CARACal documentation</a>
+as well as the <a href="https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user">CARACal cookbook</a>
+for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
+Basic definition requires setting the size of the smoothing window.
+</td>
+<td>
+You may especially need to play with 'degamp' and 'degphase'.
+The passband plots below show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.    
+To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.
+Calibration tables found in output folder: <code><stimelamount>/caltables/<tablename>.P?
+</td>
 </tr>
 
 <tr>
@@ -78,20 +86,21 @@ crosscal:
 </tr>
 </table>
 
-Note here the `combine='scan'` is selected to average together the `bpcal` scans.
-To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
-
 **Calibration solutions**    
+For the narrow 54MHz zoom mode the passband is relative flat and the bandpass calibration solutions are similarly clean.
+Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results.
+Table 2 shows the uncalibrated data of the flux calibrator J0408-6545, as well as the calculated solutions and the corrected bandpass after applying the calibration solutions.
+Images show the data averaged over all scans and spws.
 
-Phase over frequency:
+**Phase over frequency**:
 <table>
 <tr>
   <td colspan="2" align="center">
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_bandpass.png" alt="Uncalibrated spectrum" width = 279px></a>
   </td>
 </tr>
 <tr>
-<td colspan="2">Figure 1: Bandpass solution with smoothing window</td>
+<td colspan="2">Figure 1: Uncalibrated data of the flux calibrator J0408-6545</td>
 </tr>
 <tr>
   <td>
@@ -108,9 +117,6 @@ Amplitude over frequency
 
 
 **Calibration correction**    
-For the narrow 54MHz zoom mode the passband is relative flat and the bandpass calibration solutions are similarly clean.
-Correction obtained to the passband after application of the bandpass calibration solutions are shown in Figure 1.
-Images show the data averaged over all scans and spws.
 <table>
 <tr>
   <td>
@@ -126,7 +132,7 @@ Images show the data averaged over all scans and spws.
   </td>
 </tr>
 <tr>
-<td colspan="3">Figure 1: Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results.. Left shows the uncalibrated data of the flux calibrator J0408-6545, and right is the corrected bandpass after applying the calibration solution (middle) was applied.</td>
+<td colspan="3">Figure 1: Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results. Left shows the uncalibrated data of the flux calibrator J0408-6545, and right is the corrected bandpass after applying the calibration solution (middle) was applied.</td>
 </tr>
 </table>
 
