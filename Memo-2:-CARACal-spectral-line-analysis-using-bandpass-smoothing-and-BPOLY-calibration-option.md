@@ -24,10 +24,29 @@ A low order polynomial is expected to be sufficient.
 
 # Bandpass
 
-## Bandpass calibration using a smoothing window
+**Bandpass calibration using a smoothing window**:    
 Refer to the [CARACal documentation](https://caracal.readthedocs.io/en/latest/) as well as the [CARACal cookbook](https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user) for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
-Basic definition requires setting the size of the smoothing window:
-```
+Basic definition requires setting the size of the smoothing window (Table 1).
+
+**Bandpass calibration using BPOLY fitting**:    
+Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
+A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
+Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
+You may especially need to play with `degamp` and `degphase`.
+The images in Figure 1 show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.    
+To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.
+Calibration tables found in output folder: `<stimelamount>/caltables/<tablename>.P?`
+
+
+<table>
+<tr>
+<td>BP smoothing</td>
+<td>CASA BPOLY</td>
+</tr>
+
+<tr>
+<td>
+<pre>
 crosscal:
   …
   primary:
@@ -38,7 +57,30 @@ crosscal:
     calmode: [ap, ap, ap, null, ap, ap, ap]
     b_fillgaps: 70
     b_smoothwindow: 32
-```
+</pre>
+</td>
+<td>
+<pre>
+crosscal:
+  …
+  primary:
+    reuse_existing_gains: true
+    order: KGPAKGP
+    combine: ["scan", "spw", "scan,spw", null, "", "", "scan,spw"]
+    solint: [inf, inf, inf, null, int, int, inf]
+    calmode: [ap, ap, ap, null, ap, ap, ap]
+    b_fillgaps: 70
+    degamp: 3
+    degphase: 3
+    visnorm: false
+</pre>
+</td>
+</tr>
+</table>
+
+Note here the `combine='scan'` is selected to average together the `bpcal` scans.
+To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
+
 
 For the narrow 54MHz zoom mode the passband is relative flat and the bandpass calibration solutions are similarly clean.
 Correction obtained to the passband after application of the bandpass calibration solutions are shown in Figure 1.
@@ -62,35 +104,6 @@ Images show the data averaged over all scans and spws.
 </tr>
 </table>
 
-
-## Bandpass calibration using BPOLY fitting
-
-Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
-A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
-Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
-You may especially need to play with `degamp` and `degphase`.
-The images in Figure 1 show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.
-
-Note here the `combine='scan'` is selected to average together the `bpcal` scans.
-To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
-
-```
-crosscal:
-  …
-  primary:
-    reuse_existing_gains: true
-    order: KGPAKGP
-    combine: ["scan", "spw", "scan,spw", null, "", "", "scan,spw"]
-    solint: [inf, inf, inf, null, int, int, inf]
-    calmode: [ap, ap, ap, null, ap, ap, ap]
-    b_fillgaps: 70
-    degamp: 9
-    degphase: 3
-    visnorm: false
-```
-
-To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.
-Calibration tables found in output folder: `<stimelamount>/caltables/<tablename>.P?`
 
 
 
