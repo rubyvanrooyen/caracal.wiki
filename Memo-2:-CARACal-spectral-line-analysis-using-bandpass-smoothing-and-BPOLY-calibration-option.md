@@ -38,7 +38,7 @@ To avoid decorrelation of the amplitude, the phase solutions fed to the amplitud
 </tr>
 
 <tr>
-<td>
+<td style="width: 200px">
 Refer to the <a href="https://caracal.readthedocs.io/en/latest/">CARACal documentation</a>
 as well as the <a href="https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user">CARACal cookbook</a>
 for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
