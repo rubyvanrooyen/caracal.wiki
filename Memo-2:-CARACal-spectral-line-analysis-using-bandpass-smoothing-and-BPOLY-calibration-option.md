@@ -152,7 +152,7 @@ Images show the data averaged over all scans and spws.
 <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smooth_bandpass_primary.png" alt="Corrected spectrum smooth" width = 279px></a>
 </td>
 <td>
-<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bpoly_bandpass_primary.png" alt="Corrected spectrum BPOLY" width = 279px></a>
 </td>
 </tr>
 
@@ -164,7 +164,7 @@ Images show the data averaged over all scans and spws.
 <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smoothamp_bandpass_primary.png" alt="Corrected spectrum smooth" width = 279px></a>
 </td>
 <td>
-<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bpolyamp_bandpass_primary.png" alt="Corrected spectrum BPOLY" width = 279px></a>
 </td>
 </tr>
 
@@ -180,7 +180,7 @@ Images show the data averaged over all scans and spws.
 <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smooth_bandpass_gain.png" alt="Corrected spectrum smooth" width = 279px></a>
 </td>
 <td>
-<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bpoly_bandpass_gain.png" alt="Corrected spectrum BPOLY" width = 279px></a>
 </td>
 </tr>
 
@@ -192,7 +192,7 @@ Images show the data averaged over all scans and spws.
 <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smoothamp_bandpass_gain.png" alt="Corrected spectrum smooth" width = 279px></a>
 </td>
 <td>
-<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bpolyamp_bandpass_gain.png" alt="Corrected spectrum BPOLY" width = 279px></a>
 </td>
 </tr>
 
