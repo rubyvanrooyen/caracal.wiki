@@ -31,6 +31,7 @@ Note here the `combine='scan'` is selected to average together the `bpcal` scans
 To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
 
 
+**Table 1: CARACal config definition in crosscal worker**
 <table>
 <tr class="header">
 <th align="left">BP smoothing</th>
@@ -87,12 +88,12 @@ crosscal:
 </tr>
 </table>
 
-**Calibration solutions**    
 For the narrow 54MHz zoom mode the passband is relative flat and the bandpass calibration solutions are similarly clean.
 Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results.
-The table below shows the uncalibrated data of the flux calibrator J0408-6545, as well as the calculated solutions.
+The tables below show the uncalibrated data of the flux calibrator J0408-6545, as well as the calculated solutions.
 Images show the data averaged over all scans and spws.
 
+**Table 2: Calibration solutions phase over passband**
 <table>
 <tr>
 <td colspan="2" align="center">
@@ -100,44 +101,103 @@ Images show the data averaged over all scans and spws.
 </td>
 </tr>
 <tr>
-<td colspan="2">Figure 1a: Uncalibrated data of the flux calibrator J0408-6545</td>
+<td colspan="2" align="center">Figure 1a: Uncalibrated data of the flux calibrator J0408-6545</td>
 </tr>
 <tr>
-<td>
-<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" align="left" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+<td align="center">
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
 </td>
-<td>
-<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_bpoly_solution_image.png" align="left" alt="Bandpass solution usingBPOLY" width = 279px></a>
+<td align="center">
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_bpoly_solution_image.png" alt="Bandpass solution usingBPOLY" width = 279px></a>
 </td>
 </tr>
 <tr>
-<td>Figure 1b: Bandpass solution with smoothing window</td>
-<td>Figure 1c: Bandpass solution with BPOLY interpolation (degphase=3)</td>
+<td align="center">Figure 1b: Bandpass solution with smoothing window</td>
+<td align="center">Figure 1c: Bandpass solution with BPOLY interpolation</td>
 </tr>
 </table>
 
-Amplitude over frequency
-
-
-The table below shows the uncalibrated data of the flux calibrator J0408-6545, as well as the calculated solutions and the corrected bandpass after applying the calibration solutions.
-
-**Calibration correction**    
+**Table 3: Calibration solutions amplitude over passband**
 <table>
 <tr>
-  <td>
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_bandpass.png" align="left" alt="Uncalibrated spectrum" width = 279px></a>
-  </td>
-
-  <td>
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smooth_solution_image.png" alt="Bandpass solution" width = 279px></a>
-  </td>
-
-  <td>
-  <a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" align="left" alt="Corrected spectrum" width = 279px></a>
-  </td>
+<td colspan="2" align="center">
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_amp_bandpass.png" alt="Uncalibrated spectrum" width = 279px></a>
+</td>
 </tr>
 <tr>
-<td colspan="3">Figure 1: Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results. Left shows the uncalibrated data of the flux calibrator J0408-6545, and right is the corrected bandpass after applying the calibration solution (middle) was applied.</td>
+<td colspan="2" align="center">Figure 2a: Uncalibrated data of the flux calibrator J0408-6545</td>
+</tr>
+<tr>
+<td align="center">
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_smoothamp_solution_image.png" alt="Bandpass solution using bandpass smoothing" width = 279px></a>
+</td>
+<td align="center">
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Bandpass_bpolyamp_solution_image.png" alt="Bandpass solution usingBPOLY" width = 279px></a>
+</td>
+</tr>
+<tr>
+<td align="center">Figure 2b: Bandpass solution with smoothing window</td>
+<td align="center">Figure 2c: Bandpass solution with BPOLY interpolation</td>
+</tr>
+</table>
+
+
+**Table 4: Corrected bandpass results for both primary calibrator J0408-6545 and gain calibrator J0108+0134**
+<table>
+<tr>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrator_model_phase.png" alt="Model spectrum" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smooth_bandpass_primary.png" alt="Corrected spectrum smooth" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+</td>
+</tr>
+
+<tr>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrator_model_amp.png" alt="Model spectrum" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smoothamp_bandpass_primary.png" alt="Corrected spectrum smooth" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+</td>
+</tr>
+
+<tr>
+<td colspan="3">Figure 3: Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results. Left shows the model data of the flux calibrator J0408-6545, followed by smoothing window calibration correction and BPOLY solution correction respectively.</td>
+</tr>
+
+<tr>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_bandpass_gain.png" alt="Uncalibrated spectrum smooth" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smooth_bandpass_gain.png" alt="Corrected spectrum smooth" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+</td>
+</tr>
+
+<tr>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Uncalibrated_amp_bandpass_gain.png" alt="Uncalibrated spectrum smooth" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_smoothamp_bandpass_gain.png" alt="Corrected spectrum smooth" width = 279px></a>
+</td>
+<td>
+<a href="url"><img src="https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/Calibrated_bandpass.png" alt="Corrected spectrum BPOLY" width = 279px></a>
+</td>
+</tr>
+
+<tr>
+<td colspan="3">Figure 4: Bandpass solutions using smoothing window and BPOLY solutions give similar calibration results. Left shows the uncalibrated data of the gain calibrator J0108+0134, followed by smoothing window calibration correction and BPOLY solution correction respectively.</td>
 </tr>
 </table>
 
