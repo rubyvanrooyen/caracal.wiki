@@ -201,71 +201,35 @@ Images show the data averaged over all scans and spws.
 </tr>
 </table>
 
+Manually apply calibration using CASA       
+```
+applycal(vis="1627186165_sdp_l0-cal.ms",field="J0408-6545",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_primary.K1', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_primary.G1'],gainfield=['J0408-6545', 'J0408-6545', 'J0408-6545'],interp=['nearest', 'nearest', 'nearest'])
+   
+applycal(vis="1627186165_sdp_l0-cal.ms",field="J0108+0134",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_secondary.F0', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_secondary.K1'],gainfield=['J0108+0134','J0408-6545','J0108+0134'],interp=['linear', 'linear', 'nearest'])
+```
 
 
-
-
-
-## Bandpass calibration using BPOLY
+# Bandpass calibration using BPOLY
 
 Large data sets from the 32K mode are time consuming to process with CASA.
 The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
 Reasonable calibration results can be achieved with basic calibration on standard calibrators
-Since the BPOLY caltable structure is not yet available in `mstransform`, the whole MS has to be used during calibration so that the `crosscal` worker can be used to run `applycal` on the calibrators as well as the target before target extraction
+Since the BPOLY caltable structure is not yet available in `mstransform`, the CARACal pipeline is first used to extract the target data from the full dataset, as well as apply standard flags.
 ```
-# Calibration solutions and inspection
-caracal -c run-3c39-32k-calib.yml
-
-# copy full ms
-cp -r ms-orig/<filename>.ms/ msdir/
-chmod -R +w <filename>.ms
+caracal -c run-3c39-32k-target.yml -ew flag__target
 ```
-
-Manually apply calibration using CASA       
+This is followed by applying the calibration solutions to the extracted dataset using CASA `applycal`
 ```
-applycal(vis="1627186165_sdp_l0.ms",field="J0408-6545",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_primary.K1', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_primary.G1'],gainfield=['nearest', 'nearest', 'nearest'],interp=['linear', 'linear', 'linear'])
-   
-applycal(vis="1627186165_sdp_l0.ms",field="J0108+0134",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_secondary.K1', '3C39_comet-1627186165_sdp_l0-1gc_secondary.G0'],gainfield=['J0408-6545', 'J0108+0134', 'J0108+0134'],interp=['linear', 'linear', 'linear'])
- 
-applycal(vis="1627186165_sdp_l0.ms", field="3c39", gaintable=['3C39_comet-1627186165_sdp_l0-1gc_secondary.K1', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet_OH-1627186165_sdp_l0-1gc_secondary.F0'], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'])
+applycal(vis="1627186165_sdp_l0-3c39-corr.ms", field='3c39', gaintable=["3C39_comet-1627186165_sdp_l0-1gc_secondary.F0", "3C39_comet-1627186165_sdp_l0-1gc_primary.P1", "3C39_comet-1627186165_sdp_l0-1gc_secondary.K1"], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'], calwt=False, applymode='calflag')
 ```
 
 
-# Target extraction and data analysis    
-`caracal -c run-3c39-32k-target.yml`
 
-Since the BPOLY caltable structure is not yet available in `mstransform`, the whole MS has to be used during calibration so that the `crosscal` worker can be used to run `applycal` on the calibrators as well as the target before target extraction
+
+
 ```
-# setup work directory structure
-caracal -c <caracal_config>.yml -ew obsconf
-
-# extract and prep target and do line processing
-caracal -c <caracal_config>.yml -sw transform__target -ew flag__target
-
 # extract continuum data for cont sub
 caracal -c <caracal_config>.yml -sw transform__cont_target -ew 
 ```
 
 
-
-
-# Workflow
-
-An example workflow will look something as follows
-```
-# setup work directory structure
-caracal -c <caracal_config>.yml -ew obsconf
-
-# copy full ms
-cp -r ms-orig/<filename>.ms/ msdir-bpoly/
-chmod -R +w <filename>.ms
-
-# calibrate using BPOLY
-caracal -c <caracal_config>.yml -sw prep__calibrators -ew crosscal
-
-# extract and prep target and do line processing
-caracal -c <caracal_config>.yml -sw transform__target -ew flag__target
-
-# extract continuum data for cont sub
-caracal -c <caracal_config>.yml -sw transform__cont_target -ew 
-```
