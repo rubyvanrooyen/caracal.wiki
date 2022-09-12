@@ -1,5 +1,3 @@
-# Discussion
-
 MeerKAT has two narrow band zoom modes that can be used for spectral line observations.
 The wider of the zoom modes has a total bandwidth of 107MHz, while the very narrow zoom mode has a total bandwidth of only 54MHz.
 Data from both these modes are channelised to 32768 channels.
