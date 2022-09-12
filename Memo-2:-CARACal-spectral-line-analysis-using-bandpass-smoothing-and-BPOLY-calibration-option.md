@@ -2,33 +2,33 @@ MeerKAT has two narrow band zoom modes that can be used for spectral line observ
 The wider of the zoom modes has a total bandwidth of 107MHz, while the very narrow zoom mode has a total bandwidth of only 54MHz.
 Data from both these modes are channelised to 32768 channels.
 Given the small total bandpass of the zoom modes compared with the 856MHz total bandwidth of wide band observations, the modes can be focused around the frequencies of the spectral lines of interest and in general, very basic flagging is required unlike the extensive flagging required by wide band data.
-The spectral line data used for the implementation of the BPOLY calibration in CARACal are 54MHz zoom mode observations of the 1665MHz and 1667MHz lines of strong OH masers, centred at 1666MHz.
+The spectral line data used in this memo to illustrate the implementation of the BPOLY calibration in CARACal are 54MHz zoom mode observations of the 1665MHz and 1667MHz lines of strong OH masers, centred at 1666MHz.
 
 When the target field has continuum emission of similar or greater strength to the bandpass calibrator, a noisy per/channel bandpass solution will transfer the noise into the continuum field.
 General convention is that a solution-type of 'BPOLY' should be used or smoothing options investigated.
 
 At the time of writing this memo, the implementation of the BPOLY calibration uses the new CASA table format and some applications are still in development.
 This is a temporary limitation, but requires a more clunky workflow for the moment.
-The biggest drawback is that calibration of the target requires the full data set, which is very large for the 32K MeerKAT data.
-Running a single config tends to run into resource issues, initial investigation indicate a two step approach to be more successful.
+The biggest drawback is that applying calibration solutions to the target when using the BPOLY calibration tables, needs to be done manually.
+Although the full dataset can be used and the target calibration applied as a last step in the `crosscal` worker, the 23K MeerKAT datasets are very large and processing the full MS tends to run into resource issues.
+It us currently suggested that the calibration solutions be calculated, the target data extracted and the solutions applied to the target using CASA `applycal`.
 
 If possible the easier solution is to select bandpass smoothing option
 
-When required, a BPOLY calibration option is also available.
-The order of the polynomials for amplitude and phase can be set separately.
-This can be determined by inspection of the time-averaged visibility data on the bandpass calibrator, with an initial, through away phase calibration applied if there is significant phase drift.
-A low order polynomial is expected to be sufficient.    
-
 
 # Bandpass correction
-Start with an initial phase only solution for `bpcal` to take out major phase variations over time.
+A rule of thumb is to start with an initial phase only solution for `bpcal` to take out major phase variations over time.
+
 A regular 'B' type solution can work well if you have lots of S/N on your bandpass calibrator.
 Alternatively, the 'BPOLY' polynomial solution is more sensitive than simply fitting a polynomial to the channel based solutions 'B' after the fact.
+The BPOLY calibration order of the polynomials for amplitude and phase can be set separately.
+This can be determined by inspection of the time-averaged visibility data on the bandpass calibrator, with the initial, through away phase calibration applied if there is significant phase drift.
+A low order polynomial is expected to be sufficient.    
 
 Note here the `combine='scan'` is selected to average together the `bpcal` scans.
 To avoid decorrelation of the amplitude, the phase solutions fed to the amplitude calibration step should be at the shortest solint your S/N can support, typically the integration time. This is an easy way to "manually" interpolate.
 
-
+Both BPOLY and bandpass smoothing options can be invoked through the CARACal `crosscal` worker with minor differences shown in Table 1.    
 **Table 1: CARACal config definition in crosscal worker**
 <table>
 <tr class="header">
@@ -42,12 +42,18 @@ Refer to the <a href="https://caracal.readthedocs.io/en/latest/">CARACal documen
 as well as the <a href="https://github.com/rubyvanrooyen/caracal/wiki/Memo-1:-CARACal-cookbook-for-a-CASA-user">CARACal cookbook</a>
 for the implementation of a CARACal pipeline using bandpass smoothing during cross-calibration.
 Basic definition requires setting the size of the smoothing window.    
+</td>
+<td>
+The passband plots below show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.    
+You may especially need to play with 'degamp' and 'degphase'.
+To distinguish the BPOLY calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is used.    
+</td>
+</tr>
+
+<td>
 Calibration tables found in output folder: <code><stimelamount>/caltables/<tablename>.B?
 </td>
 <td>
-You may especially need to play with 'degamp' and 'degphase'.
-The passband plots below show that for the narrow 54MHz zoom mode the passband is relative flat and a linear or quadratic polynomial fit works well.    
-To distinguish the new calibration parameter option from the standard 'B' calibration, a 'P' calibrator term is added.    
 Calibration tables found in output folder: <code><stimelamount>/caltables/<tablename>.P?
 </td>
 </tr>
@@ -199,20 +205,18 @@ Images show the data averaged over all scans and spws.
 </tr>
 </table>
 
-Manually apply calibration using CASA       
+Large data sets from the 32K mode are time consuming to process with CASA.
+The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
+Reasonable calibration results can be achieved with basic calibration on standard calibrators
+Since the BPOLY `caltable` structure is not yet available in `mstransform`, the CARACal pipeline is first used to extract the target data from the full dataset, as well as apply standard flags.
+This is followed by applying the calibration solutions to the extracted target data.
 ```
-applycal(vis="1627186165_sdp_l0-cal.ms",field="J0408-6545",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_primary.K1', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_primary.G1'],gainfield=['J0408-6545', 'J0408-6545', 'J0408-6545'],interp=['nearest', 'nearest', 'nearest'])
-   
-applycal(vis="1627186165_sdp_l0-cal.ms",field="J0108+0134",gaintable=['3C39_comet-1627186165_sdp_l0-1gc_secondary.F0', '3C39_comet-1627186165_sdp_l0-1gc_primary.P1', '3C39_comet-1627186165_sdp_l0-1gc_secondary.K1'],gainfield=['J0108+0134','J0408-6545','J0108+0134'],interp=['linear', 'linear', 'nearest'])
+applycal(vis="1627186165_sdp_l0-corr.ms", field=target, gaintable=["1627186165_sdp_l0-1gc_secondary.F0", "1627186165_sdp_l0-1gc_primary.P1", "1627186165_sdp_l0-1gc_secondary.K1"], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'], calwt=False, applymode='calflag')
 ```
 
 
 # Bandpass calibration using BPOLY
 
-Large data sets from the 32K mode are time consuming to process with CASA.
-The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
-Reasonable calibration results can be achieved with basic calibration on standard calibrators
-Since the BPOLY caltable structure is not yet available in `mstransform`, the CARACal pipeline is first used to extract the target data from the full dataset, as well as apply standard flags.
 ```
 caracal -c run-3c39-32k-target.yml -ew flag__target
 ```
