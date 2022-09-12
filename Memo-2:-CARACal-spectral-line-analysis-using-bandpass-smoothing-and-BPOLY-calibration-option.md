@@ -205,11 +205,18 @@ Images show the data averaged over all scans and spws.
 </tr>
 </table>
 
+CARACal configuration files showing example implementation of both methods are
+[run-3c39-32k-bpoly.yml](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/run-3c39-32k-bpoly.yml)
+compared to
+[run-3c39-32k-smooth.yml](https://github.com/rubyvanrooyen/caracal/blob/master/docs/wiki/run-3c39-32k-smooth.yml)
+
 
 # CARACal configuration files and workflow
 Large data sets from the 32K mode are time consuming to process with CASA.
 The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
-Reasonable calibration results can be achieved with basic calibration on standard calibrators
+Reasonable calibration results can be achieved with basic calibration on standard calibrators.
+
+To calculate the calibration results plus extract and flag the target data run only a portion of the CARACal pipeline file
 ```
 caracal -c run-3c39-32k.yml -ew flag__target
 ```
