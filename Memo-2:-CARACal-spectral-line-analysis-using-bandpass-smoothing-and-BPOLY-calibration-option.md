@@ -205,33 +205,23 @@ Images show the data averaged over all scans and spws.
 </tr>
 </table>
 
+
+# CARACal configuration files and workflow
 Large data sets from the 32K mode are time consuming to process with CASA.
 The CARACal pipeline can be used to efficiently calibrate and process the data, especially for the narrow band data sets where the passbands is focused on a narrow frequency range.
 Reasonable calibration results can be achieved with basic calibration on standard calibrators
+```
+caracal -c run-3c39-32k.yml -ew flag__target
+```
+
 Since the BPOLY `caltable` structure is not yet available in `mstransform`, the CARACal pipeline is first used to extract the target data from the full dataset, as well as apply standard flags.
-This is followed by applying the calibration solutions to the extracted target data.
+This is followed by applying the calibration solutions to the extracted target data using CASA `applycal`.
 ```
 applycal(vis="1627186165_sdp_l0-corr.ms", field=target, gaintable=["1627186165_sdp_l0-1gc_secondary.F0", "1627186165_sdp_l0-1gc_primary.P1", "1627186165_sdp_l0-1gc_secondary.K1"], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'], calwt=False, applymode='calflag')
+applycal(vis="1627186165_sdp_l0-3c39-corr.ms", field='3c39', gaintable=["3C39-1627186165_sdp_l0-1gc_secondary.F0", "3C39-1627186165_sdp_l0-1gc_primary.P1", "3C39-1627186165_sdp_l0-1gc_secondary.K1"], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'], calwt=False, applymode='calflag')
 ```
 
-
-# Bandpass calibration using BPOLY
-
+After which the pipeline can be used to take care of the rest of the line processing
 ```
-caracal -c run-3c39-32k-target.yml -ew flag__target
+caracal -c run-3c39-32k.yml -sw transform__cont_target
 ```
-This is followed by applying the calibration solutions to the extracted dataset using CASA `applycal`
-```
-applycal(vis="1627186165_sdp_l0-3c39-corr.ms", field='3c39', gaintable=["3C39_comet-1627186165_sdp_l0-1gc_secondary.F0", "3C39_comet-1627186165_sdp_l0-1gc_primary.P1", "3C39_comet-1627186165_sdp_l0-1gc_secondary.K1"], gainfield=['J0108+0134','J0408-6545','J0108+0134'], interp=['nearest', 'nearest', 'linear'], calwt=False, applymode='calflag')
-```
-
-
-
-
-
-```
-# extract continuum data for cont sub
-caracal -c <caracal_config>.yml -sw transform__cont_target -ew 
-```
-
-
