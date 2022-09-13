@@ -424,6 +424,7 @@ run apply_calibration.py
 
 
 ## Imaging
+Prior to imaging, calibrated visibilities are averaged by 4 channels in frequency and to 8 second integration time.
 
 
 ## Spectral line analysis
