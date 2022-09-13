@@ -74,14 +74,12 @@ This step can be a set of Stimela workers or a single worker grouping associated
 Typically include standard shadowing and known RFI channel flagging, removing per antenna auto-correlations, as well as additional bad data channels and time ranges identified for flagging by manual inspection of calibrator data.
 * Finally antenna based or cross calibration
 
+### Extract calibrator data
+
 <table>
 <tr>
 <td>CARACal</td>
 <td>CASA</td>
-</tr>
-
-<tr>
-<td colspan="2">Extract calibrator data</td>
 </tr>
 
 <tr>
@@ -171,14 +169,13 @@ While CASA instructions will be executed within the CASA environment
 run extract_and_prep_calibrators.py
 ```
 
+
+### Flagging calibrator data
+
 <table>
 <tr>
 <td>CARACal</td>
 <td>CASA</td>
-</tr>
-
-<tr>
-<td colspan="2">Flagging calibrator data</td>
 </tr>
 
 <tr>
@@ -280,14 +277,13 @@ While CASA instructions will be executed within the CASA environment
 run flagging_calibrators.py
 ```
 
+
+### Cross calibration
+
 <table>
 <tr>
 <td>CARACal</td>
 <td>CASA</td>
-</tr>
-
-<tr>
-<td colspan="2">Cross calibration</td>
 </tr>
 
 <tr>
@@ -378,14 +374,12 @@ run compute_calibration_solutions.py
 ```
 
 
+### Apply calibration to target
+
 <table>
 <tr>
 <td>CARACal</td>
 <td>CASA</td>
-</tr>
-
-<tr>
-<td colspan="2">Apply calibration to target</td>
 </tr>
 
 <tr>
@@ -420,7 +414,7 @@ split(vis=msfile, outputvis='wb_G330.89-0.36.ms', field='G330.89-0.36', datacolu
 
 </table>
 
-To calculate the calibration solutions from the `msfilename-cal.ms` calibrator dataset 
+To apply the calibration and extract the calibrated target visibilities to  `msfilename-target-corr.ms`
 ```
 caracal -sw transform__target -ew transform__target -c run-caracal-config.yml
 ```
