@@ -374,7 +374,10 @@ run compute_calibration_solutions.py
 ```
 
 
-### Apply calibration to target
+### Apply calibration to target.
+Apply calibration and split off the target data from the dataset.
+Use `shadeMS` or `plotms` with baseline averaging to check for any additional flagging that may be needed before imaging.
+At this stage you should also see the line in your averaged spectrum.
 
 <table>
 <tr>
@@ -425,6 +428,17 @@ run apply_calibration.py
 
 ## Imaging
 Prior to imaging, calibrated visibilities are averaged by 4 channels in frequency and to 8 second integration time.
+
+MeerKAT imaging parameters
+```
+imsize=8192
+cellsize='1.5arcsec'
+```
+
+Inspect and flag target data before analysis.
+Run run through different perspectives and make sure there aren't any crazy outliers or low-level RFI now showing up in the data.
+You will kick yourself if some RFI messes up your continuum subtraction.
+
 
 
 ## Spectral line analysis
