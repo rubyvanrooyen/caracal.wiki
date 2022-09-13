@@ -2,16 +2,67 @@ The biggest difference between CASA and CARACal is that CASA provides an IPython
 
 In practice CASA commands are summarised in a python script and the script is executed ("run") as a "pipeline" for standard processing of the data.
 Which is the concept implemented by CARACal config files, with the CARACal config file containing the sequence of processing commands (called "workers") that defines the desired parameters per command.
-Thus, a config file describes the full processing recipe with each worker running in sequence to execute the command or set off commands assigned to that worker.
 
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td style="text-align: left; vertical-align: middle;">
+<pre>
+general:
+  ...
+getdata:
+  ...
+obsconf:
+  ...
+<br>
+definitions of processing workers in sequence
+
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+from tasks import *
+from taskinit import *
+import casac
+<br>
+list of CASA commands in sequence
+
+</pre>
+</tr>
+
+<tr>
+<td>Run selected workers from CARACal pipeline configuration file</td>
+<td>Execute CASA instructions from CASA environment</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+caracal -c &lt;config file&gt;.yaml -sw &lt;start worker&gt; -ew &lt;end worker&gt;
+</pre>
+<td>
+<pre>
+casa --log2term
+<br>
+CASA &lt;1&gt;: run &lt;script name&gt;.py
+</pre>
+</tr>
+</table>
+
+
+Thus, a config file describes the full processing recipe with each worker running in sequence to execute the command or set off commands assigned to that worker.
 CARACal executes the CASA commands but instead of having to declare the entire command each time, CARACal’s Stimela pipeline software uses the config parameters to construct and run the full CASA command.
 Because of Stimela's dockerised container approach, it is also easier to update and re-run selected workers from the config.
 
 This memo summarises the relation between CASA processing commands and CARACal config workers as guidelines to construct processing pipelines for both wide band and narrowband data.
-The reader is referred to the recommended CARACal workflows that can be found as part of the Caracal documentation, with the suggested workflows forming part of the data reduction discussions.
+The reader is referred to the recommended CARACal workflows that can be found as part of the [CARACal documentation](https://caracal.readthedocs.io/en/latest/), with the suggested workflows forming part of the data reduction discussions.
 
+The CARACal examples in this memo is structured to follow a typical line processing recipe: calibration, imaging, self-calibration and spectral line cube analysis.
 The command definition is listed in tabular structure to show the mapping of CASA commands to Caracal pipeline workers.
-The CARACal column (left) shows examples of the CARACal "worker" definitions to achieve to corresponding CASA command (on the right).
+The CARACal column (left) shows examples of the CARACal "worker" definitions to achieve the corresponding CASA command (on the right).
 
 
 ## Flagging and calibration
@@ -30,7 +81,7 @@ Typically include standard shadowing and known RFI channel flagging, removing pe
 </tr>
 
 <tr>
-<td colspan="2">Extract observed data</td>
+<td colspan="2">Extract calibrator data</td>
 </tr>
 
 <tr>
