@@ -496,7 +496,6 @@ split(vis=msfile,
 selfcal:
   enable: true
   label_in: cont
-  ncpu: 32
   img_npix: 10000
   img_cell: 0.8
   img_niter: 1000000
@@ -553,6 +552,63 @@ clean(vis='G330.89-0.36-cont.ms',
 
 
 ## Spectral line analysis
+Determine the  noise in an emission-free channel for each source.
+Make a dirty cube of the selected line free channels and measure the RMS noise threshold for clean.
+Note the theoretical RMS noise of this observation for the continuum assuming Tsys/Eta=20K, total integration time and bandwidth.The threshold is set to three times the RMS noise in an emission free channel.
+You can also use the MeerKAT calculators to get a theoretical value
+
+The OH maser transition lines are split into a separate MS for processing.
+Leave enough passband around each line to allow for good continuum subtraction.
+
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+transform__line_1665:
+  enable: true
+  label_in: corr
+  label_out: line1665
+  field: target
+  split_field:
+    enable: true
+    col: corrected
+    spw: '*:1.66494GHz~1.66681GHz'
+    otfcal:
+      enable: false
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+split(vis='G330.89-0.36-corr.ms',
+      outputvis='G330.89-0.36-corr.ms',
+      field='G330.89-0.36-1665.40184MHz.ms',
+      spw='*:1.66494GHz~1.66681GHz',
+      datacolumn='corrected')
+
+</pre>
+</tr>
+
+</table>
+
+Note: For CASA, if Doppler correction is done, the appropriate rest frequency for each transition needs to be applied.
+```
+tb.open('G330.89-0.36-corr.ms'+'/SPECTRAL_WINDOW')
+print(tb.getcol('REF_FREQUENCY'))
+tb.close()
+
+tb.open('G330.89-0.36-corr.ms' + '/SPECTRAL_WINDOW', nomodify=False)
+tb.putcell('REF_FREQUENCY', 0, restfreq)
+tb.close()
+
+tb.open('G330.89-0.36-corr.ms'+'/SPECTRAL_WINDOW')
+print(tb.getcol('REF_FREQUENCY'))
+tb.close()
+
+```
 
 Spectral analysis recipe
 This script does the following:
@@ -560,4 +616,5 @@ This script does the following:
 * Do continuum subtraction
 * Determine the rms noise in an emission-free channel for each source.
 * Make a clean data cube for each source using non-interactive clean down to 3 times the measured rms noise
+
 
