@@ -409,7 +409,7 @@ gtable='G330-1625501775_sdp_l0-1gc_primary_append-0.G1'
 btable='G330-1625501775_sdp_l0-1gc_primary.B1'
 ftable='G330-1625501775_sdp_l0-1gc_secondary.F0'
 applycal(vis=msfile, field='G330.89-0.36', gaintable=[ftable,btable,ktable], gainfield=['J1726-5529','J1939-6342','J1726-5529'], interp=['linear', 'nearest', 'nearest'], calwt=False, applymode='calflag')
-split(vis=msfile, outputvis='G330.89-0.36.ms', field='G330.89-0.36', datacolumn='corrected')
+split(vis=msfile, outputvis='G330.89-0.36-corr.ms', field='G330.89-0.36', datacolumn='corrected')
 </pre>
 </tr>
 
@@ -425,9 +425,18 @@ While CASA instructions will be executed within the CASA environment
 run apply_calibration.py
 ```
 
+Apply calibration and split off the target data from the dataset.
+Use `plotms` with baseline averaging to check for any additional flagging that may be needed before imaging.
+At this stage you should also see the line in your averaged spectrum.
+
 
 ## Imaging
-Prior to imaging, calibrated visibilities are averaged by 4 channels in frequency and to 8 second integration time.
+[Optional] If you asked for cont as well as contsub output, you can image the continuum emission and compare it to the clean image (or as a replacement for the clean image)
+You can use this image to inspect the maser regions (overlay region file to see where masers are expected)
+
+Inspect and flag target data before analysis.
+Run run through different perspectives and make sure there aren't any crazy outliers or low-level RFI now showing up in the data.
+You will kick yourself if some RFI messes up your continuum subtraction.
 
 MeerKAT imaging parameters
 ```
@@ -435,10 +444,61 @@ imsize=8192
 cellsize='1.5arcsec'
 ```
 
-Inspect and flag target data before analysis.
-Run run through different perspectives and make sure there aren't any crazy outliers or low-level RFI now showing up in the data.
-You will kick yourself if some RFI messes up your continuum subtraction.
+Prior to imaging, calibrated visibilities are averaged by 4 channels in frequency and to 8 second integration time.
+For continuum imaging, flag out the line frequencies, only retain diffuse emission
 
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+transform__cont_target:
+  enable: true
+  label_in: corr
+  label_out: cont
+  field: target
+  # average down channels for cont imaging
+  split_field:
+    enable: true
+    chan_avg: 8
+    col: corrected
+    # not currently available for BPOLY calibrations tables
+    otfcal:
+      enable: false
+flag__cont_target:
+  enable: true
+  label_in: cont
+  field: target
+  flag_spw:
+    enable: true
+    chans: '*:1.6653GHz~1.6663GHz,*:1.6673GHz~1.6683GHz'
+    ensure_valid: false
+
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+split(vis=msfile,
+      outputvis='G330.89-0.36-cont.ms,
+      field='G330.89-0.36',
+      spw='*:1.658GHz~1.6653GHz,*:1.6663GHz~1.6673GHz,*:1.6683GHz~1.673GHz',
+      width=8,
+      datacolumn='corrected')
+</pre>
+</tr>
+
+</table>
 
 
 ## Spectral line analysis
+
+Spectral analysis recipe
+This script does the following:
+* Do doppler-tracking correction and [optional] split out a specified velocity range for each source
+* Do continuum subtraction
+* Determine the rms noise in an emission-free channel for each source.
+* Make a clean data cube for each source using non-interactive clean down to 3 times the measured rms noise
+
