@@ -490,6 +490,65 @@ split(vis=msfile,
 </pre>
 </tr>
 
+<tr>
+<td>
+<pre>
+selfcal:
+  enable: true
+  label_in: cont
+  ncpu: 32
+  img_npix: 10000
+  img_cell: 0.8
+  img_niter: 1000000
+  img_weight: briggs
+  img_robust: -1.
+  img_gain: 0.1
+  img_mgain: 0.85
+  img_multiscale: true
+  img_nchans: 12
+  img_joinchans: true
+  img_specfit_nrcoeff: 2
+  cal_timeslots_chunk: 12
+  cal_freq_chunk: 0
+  img_stokes: I
+  cal_niter: 4
+  image:
+    enable: true
+  calibrate:
+    enable: true
+    model: ['1','2','3','4']
+    gain_matrix_type: ['GainDiagPhase', 'GainDiagPhase', 'GainDiagPhase', 'GainDiag']
+    gsols_chan: ['0', '0', '0', '100']
+    gsols_timeslots: ['120', '120', '60', '60']
+    shared_memory: 250GB
+  transfer_apply_gains:
+    enable: true
+    transfer_to_label: corr
+  transfer_model:
+    enable: true
+    transfer_to_label: corr
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+clean(vis='G330.89-0.36-cont.ms',
+      imagename='G330.89-0.36.clean',
+      mode='mfs',
+      multiscale=mscale,
+      negcomponent=1,
+      imsize=8192,
+      cell='1.5arcsec',
+      stokes='I',
+      mode='mfs',
+      multiscale=[0,5,10,15,20],
+      threshold='0.0Jy',
+      niter=20000,
+      gain=0.85,
+      psfmode='hogbom',
+      interactive=False,
+      weighting='briggs',
+      robust=0.)
+</pre>
+</tr>
 </table>
 
 
