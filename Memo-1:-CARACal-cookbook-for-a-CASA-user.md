@@ -637,9 +637,6 @@ At this stage you should also see the line in your averaged spectrum.
 
 
 ## Imaging
-[Optional] If you asked for cont as well as contsub output, you can image the continuum emission and compare it to the clean image (or as a replacement for the clean image)
-You can use this image to inspect the maser regions (overlay region file to see where masers are expected)
-
 Inspect and flag target data before analysis.
 Run run through different perspectives and make sure there aren't any crazy outliers or low-level RFI now showing up in the data.
 You will kick yourself if some RFI messes up your continuum subtraction.
@@ -649,9 +646,199 @@ MeerKAT imaging parameters
 imsize=8192
 cellsize='1.5arcsec'
 ```
+The `selfcal` worker performs continuum imaging and standard (i.e., direction-independent) self-calibration.
+Make a continuum image of each target, self-calibrate, and transfer both gains
+and continuum model to the full-frequency-resolution target-only .MS files.
 
-Prior to imaging, calibrated visibilities are averaged by 4 channels in frequency and to 8 second integration time.
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td>
+This worker creates an a-priori clean mask based on NVSS or SUMSS, to be used during the continuum imaging/self-calibration loop.
+</td>
+</tr>
+<tr>
+<td>
+<pre>
+mask:
+  enable: false
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre></pre>
+</tr>
+
+<tr>
+<td>
+Imaging with `wsclean` and applying self-calibration on target
+</td>
+</tr>
+<tr>
+<td>
+<pre>
+selfcal:
+  enable: true
+  label_in: corr
+  img_npix: 10000
+  img_cell: 0.8
+  img_nchans: 8
+  img_multiscale: false
+  img_niter: 100000
+  img_specfit_nrcoeff: 4
+  cal_timeslots_chunk: 12
+  image:
+    enable: true
+  calibrate:
+    enable: true
+    gsols_timeslots: [4]
+    gsols_chan: [256]
+    gain_matrix_type: [GainDiagPhase, GainDiagPhase]
+  cal_cubical:
+    dist_max_chunks: 12
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+clean(vis=target+'-corr.ms',
+      imagename=target+'.clean',
+      mode='mfs',
+      multiscale=mscale,
+      negcomponent=1,
+      imsize=8192,
+      cell='1.5arcsec',
+      stokes='I',
+      mode='mfs',
+      threshold='0.0Jy',
+      niter=100000,
+      gain=0.8,
+      psfmode='hogbom',
+      interactive=False,
+      weighting='briggs',
+      robust=0.)
+</pre>
+</tr>
+
+<tr>
+<td>
+To apply direction-dependent calibration results to the target .MS
+</td>
+<tr>
+<td>
+<pre>
+selfcal:
+  ...
+  transfer_apply_gains:
+    enable: true
+    transfer_to_label: corr
+  transfer_model:
+    enable: true
+    transfer_to_label: corr
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+</pre>
+</tr>
+
+<tr>
+<td>
+To include direction-dependent calibration, do not transfer the calibration results to the target .MS
+</td>
+<tr>
+<td>
+<pre>
+selfcal:
+  ...
+  transfer_model:
+    enable: false
+
+ddcal:
+  enable: false
+  label_in: corr
+  use_pb: true
+  calibrate_dd:
+    enable: True
+    de_sources_mode: manual
+  copy_data:
+    enable: true
+  image_wsclean:
+    enable: true
+  transfer_model_dd:
+    enable: true
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+</pre>
+</tr>
+
+
+## Spectral line analysis
+[Optional] If you asked for cont as well as contsub output, you can image the continuum emission and compare it to the clean image (or as a replacement for the clean image)
+You can use this image to inspect the maser regions (overlay region file to see where masers are expected)
+
+Prior to imaging, calibrated visibilities are averaged in frequency and to 8 second integration time.
 For continuum imaging, flag out the line frequencies, only retain diffuse emission
+
+
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+selfcal:
+  enable: true
+  label_in: corr
+  img_npix: 10000
+  img_cell: 0.8
+  img_nchans: 8
+  img_multiscale: false
+  img_niter: 100000
+  img_specfit_nrcoeff: 4
+  cal_timeslots_chunk: 12
+  image:
+    enable: true
+  calibrate:
+    enable: true
+    gsols_timeslots: [4]
+    gsols_chan: [256]
+    gain_matrix_type: [GainDiagPhase, GainDiagPhase]
+  cal_cubical:
+    dist_max_chunks: 12
+  transfer_apply_gains:
+    enable: true
+    transfer_to_label: corr
+  transfer_model:
+    enable: true
+    transfer_to_label: corr
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+clean(vis='G330.89-0.36-cont.ms',
+      imagename='G330.89-0.36.clean',
+      mode='mfs',
+      multiscale=mscale,
+      negcomponent=1,
+      imsize=8192,
+      cell='1.5arcsec',
+      stokes='I',
+      mode='mfs',
+      multiscale=[0,5,10,15,20],
+      threshold='0.0Jy',
+      niter=20000,
+      gain=0.85,
+      psfmode='hogbom',
+      interactive=False,
+      weighting='briggs',
+      robust=0.)
+</pre>
+</tr>
+</table>
+
 
 <table>
 <tr>
@@ -757,7 +944,6 @@ clean(vis='G330.89-0.36-cont.ms',
 </table>
 
 
-## Spectral line analysis
 Determine the  noise in an emission-free channel for each source.
 Make a dirty cube of the selected line free channels and measure the RMS noise threshold for clean.
 Note the theoretical RMS noise of this observation for the continuum assuming Tsys/Eta=20K, total integration time and bandwidth.The threshold is set to three times the RMS noise in an emission free channel.
