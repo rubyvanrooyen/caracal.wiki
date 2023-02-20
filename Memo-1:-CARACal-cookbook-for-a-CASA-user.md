@@ -85,8 +85,10 @@ schema_version: 1.0.4
 </tr>
 
 <tr>
-<td>Generate MS for calibration</td>
-<td>Compulsory worker to set up data/input/output directories.</td>
+<td>
+Generate MS for calibration<br>
+Compulsory worker to set up data/input/output directories.
+</td>
 </tr>
 <tr>
 <td>
