@@ -649,6 +649,10 @@ cellsize='1.5arcsec'
 The `selfcal` worker performs continuum imaging and standard (i.e., direction-independent) self-calibration.
 Make a continuum image of each target, self-calibrate, and transfer both gains
 and continuum model to the full-frequency-resolution target-only .MS files.
+Iteratively image the radio continuum emission and self-calibrate the visibilities.
+The resulting gain tables and continuum model can also be transferred to another .MS file create initial model, create calibration table, inspect solutions, determine best solution interval, applycal, split, next round.
+Important parameters to control memory usage of large data sets:
+`ncpu, cal_timeslots_chunk, chan_chunk, dist_max_chunks` 
 
 <table>
 <tr>
@@ -775,11 +779,10 @@ ddcal:
 
 ## Spectral line analysis
 [Optional] If you asked for cont as well as contsub output, you can image the continuum emission and compare it to the clean image (or as a replacement for the clean image)
-You can use this image to inspect the maser regions (overlay region file to see where masers are expected)
+You can use this image to inspect the line regions (overlay region file to see where line sources are expected)
 
 Prior to imaging, calibrated visibilities are averaged in frequency and to 8 second integration time.
 For continuum imaging, flag out the line frequencies, only retain diffuse emission
-
 
 <table>
 <tr>
@@ -790,9 +793,38 @@ For continuum imaging, flag out the line frequencies, only retain diffuse emissi
 <tr>
 <td>
 <pre>
-selfcal:
+transform__conttarget:
   enable: true
   label_in: corr
+  label_out: cont
+  field: target
+  # average down channels for cont imaging
+  split_field:
+    enable: true
+    # corr spectral line output has 32768 channels
+    # avg = 8: 4096 channels
+    # avg = 32: 1024 channels
+    chan_avg: 8
+    otfcal:
+      enable: false
+mask:
+  enable: false
+flag__conttarget:
+  enable: true
+  label_in: cont
+  field: target
+  flag_rfi:
+    enable: true
+    flagger: aoflagger
+  # for continuum imaging
+  # flag out the line frequencies, only retain diffuse emission
+  flag_spw:
+    enable: true
+    chans: '*:1417.2~1421.0MHz'
+    ensure_valid: false
+selfcal:
+  enable: true
+  label_in: cont
   img_npix: 10000
   img_cell: 0.8
   img_nchans: 8
@@ -818,112 +850,14 @@ selfcal:
 </pre>
 <td style="text-align: center; vertical-align: middle;">
 <pre>
-clean(vis='G330.89-0.36-cont.ms',
-      imagename='G330.89-0.36.clean',
-      mode='mfs',
-      multiscale=mscale,
-      negcomponent=1,
-      imsize=8192,
-      cell='1.5arcsec',
-      stokes='I',
-      mode='mfs',
-      multiscale=[0,5,10,15,20],
-      threshold='0.0Jy',
-      niter=20000,
-      gain=0.85,
-      psfmode='hogbom',
-      interactive=False,
-      weighting='briggs',
-      robust=0.)
-</pre>
-</tr>
-</table>
-
-
-<table>
-<tr>
-<td>CARACal</td>
-<td>CASA</td>
-</tr>
-
-<tr>
-<td>
-<pre>
-transform__cont_target:
-  enable: true
-  label_in: corr
-  label_out: cont
-  field: target
-  # average down channels for cont imaging
-  split_field:
-    enable: true
-    chan_avg: 8
-    col: corrected
-    # not currently available for BPOLY calibrations tables
-    otfcal:
-      enable: false
-flag__cont_target:
-  enable: true
-  label_in: cont
-  field: target
-  flag_spw:
-    enable: true
-    chans: '*:1.6653GHz~1.6663GHz,*:1.6673GHz~1.6683GHz'
-    ensure_valid: false
-
-</pre>
-<td style="text-align: center; vertical-align: middle;">
-<pre>
-split(vis=msfile,
-      outputvis='G330.89-0.36-cont.ms,
-      field='G330.89-0.36',
-      spw='*:1.658GHz~1.6653GHz,*:1.6663GHz~1.6673GHz,*:1.6683GHz~1.673GHz',
+split(vis=target+'-corr.ms',
+      outputvis=target+'-cont.ms',
+      field=target,
+      spw='*:1417.2~1421.0MHz',
       width=8,
-      datacolumn='corrected')
-</pre>
-</tr>
-
-<tr>
-<td>
-<pre>
-selfcal:
-  enable: true
-  label_in: cont
-  img_npix: 10000
-  img_cell: 0.8
-  img_niter: 1000000
-  img_weight: briggs
-  img_robust: -1.
-  img_gain: 0.1
-  img_mgain: 0.85
-  img_multiscale: true
-  img_nchans: 12
-  img_joinchans: true
-  img_specfit_nrcoeff: 2
-  cal_timeslots_chunk: 12
-  cal_freq_chunk: 0
-  img_stokes: I
-  cal_niter: 4
-  image:
-    enable: true
-  calibrate:
-    enable: true
-    model: ['1','2','3','4']
-    gain_matrix_type: ['GainDiagPhase', 'GainDiagPhase', 'GainDiagPhase', 'GainDiag']
-    gsols_chan: ['0', '0', '0', '100']
-    gsols_timeslots: ['120', '120', '60', '60']
-    shared_memory: 250GB
-  transfer_apply_gains:
-    enable: true
-    transfer_to_label: corr
-  transfer_model:
-    enable: true
-    transfer_to_label: corr
-</pre>
-<td style="text-align: center; vertical-align: middle;">
-<pre>
-clean(vis='G330.89-0.36-cont.ms',
-      imagename='G330.89-0.36.clean',
+      datacolumn='data')
+clean(vis=target+'-cont.ms',
+      imagename=target+'.clean',
       mode='mfs',
       multiscale=mscale,
       negcomponent=1,
@@ -931,9 +865,8 @@ clean(vis='G330.89-0.36-cont.ms',
       cell='1.5arcsec',
       stokes='I',
       mode='mfs',
-      multiscale=[0,5,10,15,20],
       threshold='0.0Jy',
-      niter=20000,
+      niter=10000,
       gain=0.85,
       psfmode='hogbom',
       interactive=False,
@@ -942,7 +875,6 @@ clean(vis='G330.89-0.36-cont.ms',
 </pre>
 </tr>
 </table>
-
 
 Determine the  noise in an emission-free channel for each source.
 Make a dirty cube of the selected line free channels and measure the RMS noise threshold for clean.
