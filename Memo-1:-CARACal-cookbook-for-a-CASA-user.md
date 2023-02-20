@@ -151,7 +151,9 @@ This step can be a set of Stimela workers or a single worker grouping associated
 Typically include standard shadowing and known RFI channel flagging, removing per antenna auto-correlations, as well as additional bad data channels and time ranges identified for flagging by manual inspection of calibrator data.
 * Finally antenna based or cross calibration
 
+
 ### Extract calibrator data
+Processing calibrators using calibrators-only .MS file
 
 <table>
 <tr>
@@ -197,7 +199,6 @@ fixvis(vis=cal_msfile)
 clearcal(cal_msfile)
 </pre>
 </tr>
-
 </table>
 
 To apply the transform using CARACal and create the prepped output MS file `msfilename-cal.ms`
@@ -212,6 +213,7 @@ run extract_and_prep_calibrators.py
 
 
 ### Flagging calibrator data
+Flag the calibrators-only .MS file.
 
 <table>
 <tr>
@@ -230,24 +232,84 @@ flag__calibrators:
     enable: true
   flag_shadow:
     enable: true
-  flag_spw:
-    enable: true
-    # flagging out RFI channels from TM
-    chans: '*:856~940MHz, *:1180~1300MHz,*:1658~1800MHz,*:1420.0~1421.3MHz'
-    ensure_valid: false
-  flag_mask:
-    enable: true
-    mask: meerkat.rfimask.npy
-    uvrange: '0~1000'
 </pre>
 <td style="text-align: center; vertical-align: middle;">
 <pre>
 flagdata(vis=cal_msfile, mode='manual', antenna='*&&&', action='apply')
 flagdata(vis=cal_msfile, mode='shadow')
-flagdata(vis=cal_msfile, mode='manual', spw='*:856~940MHz, *:1180~1300MHz,*:1658~1800MHz,*:1420.0~1421.3MHz', action='apply')
 </pre>
 </tr>
 
+<tr>
+<td>Band edge, RFI sections and general flagging for MeerKAT wideband data.</td>
+</tr>
+<tr>
+<td>
+<pre>
+flag__wb_calibrators:
+  enable: true
+  label_in: cal
+  field: calibrators
+  flag_spw:
+    enable: true
+    # flagging out RFI channels from TM
+    chans: '*:856~940MHz, *:1180~1300MHz,*:1658~1800MHz,*:1420.0~1421.3MHz'
+    ensure_valid: false
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+flagdata(vis=cal_msfile, mode='manual', spw='*:856~940MHz,*:1180~1300MHz,*:1658~1800MHz,*:1420.0~1421.3MHz', action='apply')
+</pre>
+</tr>
+
+<tr>
+<td>Band edge, RFI sections and general flagging for MeerKAT 54M zoom mode data.</td>
+</tr>
+<tr>
+<td>
+<pre>
+flag__nb_calibrators:
+  enable: true
+  label_in: cal
+  field: calibrators
+  flag_spw:
+    enable: true
+    chans: '*:1630MHz~1655MHz,*:1675MHz~1700MHz'
+    ensure_valid: false
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+flagdata(vis=cal_msfile, mode='manual', spw='*:1630MHz~1655MHz,*:1675MHz~1700MHz', action='apply')
+</pre>
+</tr>
+
+<tr>
+<td>Flag RFI using AOFlagger, Tricolour, or CASA FLAGDATA with tfcrop.</td>
+</tr>
+<tr>
+<td>
+<pre>
+flag__cal_rfi:
+  enable: true
+  label_in: cal
+  field: calibrators
+  flag_mask:
+    enable: true
+    mask: meerkat.rfimask.npy
+    uvrange: '0~500'
+  flag_rfi:
+    enable: true
+    flagger: aoflagger
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+</pre>
+</tr>
+
+
+<tr>
+<td>Or achieve standard RFI flagging using tricolour.</td>
+</tr>
 <tr>
 <td>
 <pre>
