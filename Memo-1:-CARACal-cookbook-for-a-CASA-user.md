@@ -722,7 +722,7 @@ clean(vis=target+'-corr.ms',
 
 <tr>
 <td>
-To apply direction-dependent calibration results to the target .MS
+To apply self-calibration results to the target .MS
 </td>
 <tr>
 <td>
@@ -752,7 +752,6 @@ selfcal:
   ...
   transfer_model:
     enable: false
-
 ddcal:
   enable: false
   label_in: corr
