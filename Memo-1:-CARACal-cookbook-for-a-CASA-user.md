@@ -494,6 +494,9 @@ At this stage you should also see the line in your averaged spectrum.
 </tr>
 
 <tr>
+<td>Imaging target using target-only .MS file.</td>
+</tr>
+<tr>
 <td>
 <pre>
 transform__target:
@@ -502,9 +505,10 @@ transform__target:
   field: target
   split_field:
     enable: true
+    # cross-calibration on the fly.
     otfcal:
       enable: true
-      label_cal: 1gc
+      label_cal: '1gc1'
       interpolation:
         delay_cal: nearest
         bp_cal: nearest
@@ -512,15 +516,109 @@ transform__target:
 </pre>
 <td style="text-align: center; vertical-align: middle;">
 <pre>
-ktable='G330-1625501775_sdp_l0-1gc_secondary.K1'
-gtable='G330-1625501775_sdp_l0-1gc_primary_append-0.G1'
-btable='G330-1625501775_sdp_l0-1gc_primary.B1'
-ftable='G330-1625501775_sdp_l0-1gc_secondary.F0'
-applycal(vis=msfile, field='G330.89-0.36', gaintable=[ftable,btable,ktable], gainfield=['J1726-5529','J1939-6342','J1726-5529'], interp=['linear', 'nearest', 'nearest'], calwt=False, applymode='calflag')
-split(vis=msfile, outputvis='G330.89-0.36-corr.ms', field='G330.89-0.36', datacolumn='corrected')
+ktable='prefix-dataid-1gc_secondary.K1'
+gtable='prefix-dataid-1gc_primary_append-0.G1'
+btable='prefix-dataid-1gc_primary.B1'
+ftable='prefix-dataid-1gc_secondary.F0'
+applycal(vis=msfile, field=target, gaintable=[ftable,btable,ktable], gainfield=[fcal,bcal,kcal], interp=['linear', 'nearest', 'nearest'], calwt=False, applymode='calflag')
+split(vis=msfile, outputvis=target+'-corr.ms', field=target, datacolumn='corrected')
 </pre>
 </tr>
 
+<tr>
+<td>
+<pre>
+prep__target:
+  enable: true
+  label_in: corr
+  field: target
+  fixuvw:
+    enable: true
+  clearcal: true
+  specweights:
+    enable: true
+    mode: uniform
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+fixvis(vis=tgt_msfile)
+clearcal(tgt_msfile)
+</pre>
+</tr>
+
+<tr>
+<td>
+<pre>
+flag__target:
+  enable: true
+  label_in: corr
+  field: target
+  flag_autocorr:
+    enable: true
+  flag_shadow:
+    enable: true
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+flagdata(vis=tgt_msfile, mode='manual', antenna='*&&&', action='apply')
+flagdata(vis=tgt_msfile, mode='shadow')
+</pre>
+</tr>
+<tr>
+<td>Band edge, RFI sections and general flagging for MeerKAT wideband data.</td>
+</tr>
+<tr>
+<td>
+<pre>
+flag__wb_target:
+  enable: true
+  label_in: corr
+  field: target
+  flag_spw:
+    enable: true
+    # flagging out RFI channels from TM memo
+    chans: '*:856~940MHz, *:1180~1300MHz,*:1658~1800MHz,*:1420.0~1421.3MHz'
+    ensure_valid: false
+  flag_mask:
+    enable: true
+    mask: meerkat.rfimask.npy
+    uvrange: '0~500'
+  flag_rfi:
+    enable: true
+    flagger: aoflagger
+  inspect:
+    enable: false
+    field: target
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+flagdata(vis=tgt_msfile, mode='manual', spw='*:856~940MHz,*:1180~1300MHz,*:1658~1800MHz,*:1420.0~1421.3MHz', action='apply')
+</pre>
+</tr>
+
+<tr>
+<td>Band edge, RFI sections and general flagging for MeerKAT 54M zoom mode data.</td>
+</tr>
+<tr>
+<td>
+<pre>
+flag__nb_target:
+  enable: true
+  label_in: corr
+  field: target
+  flag_spw:
+    enable: true
+    chans: '*:1630MHz~1655MHz,*:1675MHz~1700MHz'
+    ensure_valid: false
+  inspect:
+    enable: false
+    field: target
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+flagdata(vis=tgt_msfile, mode='manual', spw='*:1630MHz~1655MHz,*:1675MHz~1700MHz', action='apply')
+</pre>
+</tr>
 </table>
 
 To apply the calibration and extract the calibrated target visibilities to  `msfilename-target-corr.ms`
