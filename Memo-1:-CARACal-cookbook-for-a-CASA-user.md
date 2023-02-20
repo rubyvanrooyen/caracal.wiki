@@ -307,9 +307,6 @@ flag__cal_rfi:
 </tr>
 
 <tr>
-<td>Flag MS specific bad data manually.</td>
-</tr>
-<tr>
 <td>Or achieve standard RFI flagging using tricolour.</td>
 </tr>
 <tr>
@@ -342,6 +339,9 @@ flagdata(vis=msfile, mode='manual', spw='*:1526MHZ~1554MHZ', flagbackup=False)
 </pre>
 </tr>
 
+<tr>
+<td>Flag MS specific bad data manually.</td>
+</tr>
 <tr>
 <td>
 <pre>
@@ -384,6 +384,8 @@ run flagging_calibrators.py
 
 
 ### Cross calibration
+Derive the cross-calibration tables and apply them to the calibrators.
+Carry out Cross calibration of the data (delay, bandpass and gain calibration).
 
 <table>
 <tr>
@@ -418,8 +420,9 @@ setjy(vis=cal_msfile, field=flux_cal, fluxdensity=-1, standard='Perley-Butler 20
     order: KGBAKGB
     combine: ["scan,field", "", "scan,field", null, "", "", ""]
     solint: [inf, inf, inf, null, int, int, inf]
-    calmode: [ap, p, null, null, ap, ap, null]
+    calmode: [ap, ap, ap, null, ap, ap, ap]
     b_fillgaps: 70
+    b_smoothwindow: 32
     plotgains: true
 </pre>
 <td style="text-align: center; vertical-align: middle;">
@@ -436,11 +439,11 @@ gaincal(vis=cal_msfile, caltable=gtable, field=bp_cal, refant='m022,m023,m024', 
 <pre>
   secondary:
     reuse_existing_gains: true
-    order: KGAKFI
+    order: KGAKF
     apply: B
-    combine: ["scan,field", "", null, "", "", null]
-    solint: [inf, inf, null, 60s, 60s, null]
-    calmode: [ap, ap, null, ap, ap, null]
+    combine: ["scan,field", "", null, "", ""]
+    solint: [inf, inf, null, int, int]
+    calmode: [ap, ap, null, ap, ap]
     plotgains: true
 </pre>
 <td style="text-align: center; vertical-align: middle;">
