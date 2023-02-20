@@ -65,6 +65,81 @@ The command definition is listed in tabular structure to show the mapping of CAS
 The CARACal column (left) shows examples of the CARACal "worker" definitions to achieve the corresponding CASA command (on the right).
 
 
+## Setup and headers
+Standard required input workers (always include in all yaml configs)
+
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td style="text-align: left; vertical-align: middle;">
+<pre>
+schema_version: 1.0.4
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+</pre>
+</tr>
+
+<tr>
+<td>Generate MS for calibration</td>
+<td>Compulsory worker to set up data/input/output directories.</td>
+</tr>
+<tr>
+<td>
+<pre>
+general:
+  # The prefix used for the output data products (e.g., diagnostic plots, images, etc.).
+  prefix: pipelinename
+  # Location where CARACal will write and expect to find .MS files
+  msdir: msdir
+  # This directory and the input .MS files within it can be read-only
+  rawdatadir: ms-orig
+  # Location where CARACal writes output products
+  output: output-dir-name
+</pre>
+</tr>
+
+<tr>
+<td>Compulsory worker to specify the input .MS files.</td>
+</tr>
+<tr>
+<td>
+<pre>
+getdata:
+  dataid: msfilename
+  extension: ms
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+msfile='msfilename.ms'
+</pre>
+</tr>
+
+<tr>
+<td>Compulsory worker to set up target/calibrators names.</td>
+</tr>
+<tr>
+<td>
+<pre>
+obsconf:
+  refant: auto
+  obsinfo:
+    enable: True
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+refant=''
+listobs(msfile)
+</pre>
+</tr>
+
+</table>
+
+
 ## Flagging and calibration
 The general steps for calibration:
 * "Transformation" of data by extracting calibrator targets in a separate measurement set
@@ -80,42 +155,6 @@ Typically include standard shadowing and known RFI channel flagging, removing pe
 <tr>
 <td>CARACal</td>
 <td>CASA</td>
-</tr>
-
-<tr>
-<td>
-<pre>
-general:
-  prefix: pipelinename
-  msdir: msdir
-  rawdatadir: ms-orig
-  output: output-dir-name
-</pre>
-</tr>
-
-<tr>
-<td>
-<pre>
-getdata:
-  dataid: [msfilename]
-  extension: ms
-</pre>
-<td style="text-align: center; vertical-align: middle;">
-<pre>
-msfile='msfilename.ms'
-</pre>
-</tr>
-
-<tr>
-<td>
-<pre>
-obsconf:
-  refant: auto
-</pre>
-<td style="text-align: center; vertical-align: middle;">
-<pre>
-refant=''
-</pre>
 </tr>
 
 <tr>
