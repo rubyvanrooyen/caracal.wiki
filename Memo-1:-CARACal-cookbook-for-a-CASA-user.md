@@ -771,6 +771,7 @@ ddcal:
 <pre>
 </pre>
 </tr>
+</table>
 
 
 ## Spectral line analysis
