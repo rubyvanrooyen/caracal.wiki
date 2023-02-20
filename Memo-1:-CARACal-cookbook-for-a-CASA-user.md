@@ -520,7 +520,7 @@ ktable='prefix-dataid-1gc_secondary.K1'
 gtable='prefix-dataid-1gc_primary_append-0.G1'
 btable='prefix-dataid-1gc_primary.B1'
 ftable='prefix-dataid-1gc_secondary.F0'
-applycal(vis=msfile, field=target, gaintable=[ftable,btable,ktable], gainfield=[fcal,bcal,kcal], interp=['linear', 'nearest', 'nearest'], calwt=False, applymode='calflag')
+applycal(vis=msfile, field=target, gaintable=[ftable,btable,ktable], gainfield=[fcal,bcal,gcal], interp=['linear', 'nearest', 'nearest'], calwt=False, applymode='calflag')
 split(vis=msfile, outputvis=target+'-corr.ms', field=target, datacolumn='corrected')
 </pre>
 </tr>
@@ -881,7 +881,7 @@ Make a dirty cube of the selected line free channels and measure the RMS noise t
 Note the theoretical RMS noise of this observation for the continuum assuming Tsys/Eta=20K, total integration time and bandwidth.The threshold is set to three times the RMS noise in an emission free channel.
 You can also use the MeerKAT calculators to get a theoretical value
 
-The OH maser transition lines are split into a separate MS for processing.
+The transition lines are split into a separate MS for processing.
 Leave enough passband around each line to allow for good continuum subtraction.
 
 <table>
@@ -893,42 +893,39 @@ Leave enough passband around each line to allow for good continuum subtraction.
 <tr>
 <td>
 <pre>
-transform__line_1665:
+transform__linetarget:
   enable: true
   label_in: corr
-  label_out: line1665
+  label_out: 'l'
   field: target
   split_field:
     enable: true
-    col: corrected
-    spw: '*:1.66494GHz~1.66681GHz'
     otfcal:
       enable: false
+
 </pre>
 <td style="text-align: center; vertical-align: middle;">
 <pre>
-split(vis='G330.89-0.36-corr.ms',
-      outputvis='G330.89-0.36-corr.ms',
-      field='G330.89-0.36-1665.40184MHz.ms',
-      spw='*:1.66494GHz~1.66681GHz',
+split(vis=target'-corr.ms',
+      outputvis=target+'-'+label+'-corr.ms',
+      field=target',
       datacolumn='corrected')
 
 </pre>
 </tr>
-
 </table>
 
 Note: For CASA, if Doppler correction is done, the appropriate rest frequency for each transition needs to be applied.
 ```
-tb.open('G330.89-0.36-corr.ms'+'/SPECTRAL_WINDOW')
+tb.open(target+'-'+label+'-corr.ms/SPECTRAL_WINDOW')
 print(tb.getcol('REF_FREQUENCY'))
 tb.close()
 
-tb.open('G330.89-0.36-corr.ms' + '/SPECTRAL_WINDOW', nomodify=False)
-tb.putcell('REF_FREQUENCY', 0, restfreq)
+tb.open(target+'-'+label+'-corr.ms/SPECTRAL_WINDOW', nomodify=False)
+tb.putcell('REF_FREQUENCY', 0, '1.420405752GHz')
 tb.close()
 
-tb.open('G330.89-0.36-corr.ms'+'/SPECTRAL_WINDOW')
+tb.open(target+'-'+label+'-corr.ms/SPECTRAL_WINDOW')
 print(tb.getcol('REF_FREQUENCY'))
 tb.close()
 
@@ -941,4 +938,83 @@ This script does the following:
 * Determine the rms noise in an emission-free channel for each source.
 * Make a clean data cube for each source using non-interactive clean down to 3 times the measured rms noise
 
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
 
+<tr>
+<td>
+<pre>
+line:
+  enable: true
+  label_in: 'l'
+  restfreq: '1.420405752GHz'
+  subtractmodelcol:
+    enable: true
+  make_cube:
+    enable: true
+    npix: [1800]
+    cell: 3
+    taper: 10
+    robust: 0
+  mstransform: 
+    enable: true
+    doppler:
+      enable: true
+      telescope: meerkat
+      mode: velocity
+      frame: lsrk
+    uvlin:
+      enable: true
+      fitorder: 1
+      fitspw: '*:1300~1417.2MHz,*:1421.0~1600MHz'
+  pb_cube:
+    enable: true
+  freq_to_vel:
+    enable: true
+  remove_stokes_axis:
+    enable: true
+  sofia:
+    enable: true
+</pre>
+<td style="text-align: center; vertical-align: middle;">
+<pre>
+cvel(vis=split_outputvis,
+     outputvis=cvel_outputvis,
+     mode='velocity',
+     interpolation='linear',
+     outframe='LSRK',
+     restfreq= ‘1.420405752GHz’)
+uvcontsub(vis=cvel_outputvis,
+          fitspw='*:1300~1417.2MHz,*:1421.0~1600MHz',
+          fitorder=1,
+          want_cont=False)
+clean(vis=contsub_vis,
+      imagename=target+'-'+label+'.cube',
+      mode='channel',
+      start=1,
+      outframe='LSRK',
+      restfreq= ‘1.420405752GHz’,
+      imsize=imsize,
+      cell=cellsize,
+      stokes='I',
+      threshold=threshold,
+      mask = cube_mask,
+      niter=20000,
+      psfmode='clark',
+      interactive=False,
+      usescratch=True,
+      weighting='briggs')
+</pre>
+</tr>
+</table>
+
+Extract moments using CASA
+```
+immoments(imagename=cube_image,
+          outfile=cube_image+'.mom0',
+          excludepix=[-100, -rms],
+          moments=[0])
+```
