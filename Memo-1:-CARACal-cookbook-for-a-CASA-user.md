@@ -306,7 +306,9 @@ flag__cal_rfi:
 </pre>
 </tr>
 
-
+<tr>
+<td>Flag MS specific bad data manually.</td>
+</tr>
 <tr>
 <td>Or achieve standard RFI flagging using tricolour.</td>
 </tr>
