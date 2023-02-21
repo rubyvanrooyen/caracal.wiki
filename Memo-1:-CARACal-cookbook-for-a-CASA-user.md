@@ -1,3 +1,61 @@
+## CARACal quick installation
+
+The easiest option to get the CARACal pipeline running is via the python virtual development environment.
+Basic instructions are as follows:
+
+Create a working environment
+```
+mkdir <workdir>
+cd <workdir>
+```
+
+Set up and activate development environment
+```
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Check you are in the development environment
+```
+which pip
+```
+This path should point to the `venv/bin/pip` folder in your workdir
+
+Install pipeline software
+```
+pip install -U pip setuptools wheel
+
+# install newest master to correct the setjy model error
+pip install --no-cache-dir caracal
+
+# check installation
+caracal -h
+
+# clean up unneccessay installation files
+pip cache purge
+```
+
+
+## Caracal data processing
+
+Data processing takes a long time, if working on a remote server is it suggested that you use tmux or screen sessions
+
+Create symbolic link to raw data files
+```
+ln -s <path/to/rawdata> ms-orig
+```
+
+Execute CARACal pipeline
+```
+caracal -c run-g330-32k.yml
+
+# sw : start-worker
+# ew : end-worker
+caracal -c run-g330-32k.yml -sw general -ew transform__calibrators
+```
+
+## Building a CARACal config file
+
 The biggest difference between CASA and CARACal is that CASA provides an IPython interface through which commands are executed directly, while CARACal requires a config describing the anticipated pipeline processing workflow and this config is used to invoke the data processing.
 
 In practice CASA commands are summarised in a python script and the script is executed ("run") as a "pipeline" for standard processing of the data.
@@ -959,6 +1017,7 @@ This script does the following:
 * Make a clean data cube for each source using non-interactive clean down to 3 times the measured rms noise
 
 `cvel` is to shift a single spectral window into an output frame. This is done with `mode=’channel’` or `mode='velocity'`.
+```
 cvel(vis='test_w3oh_nohann.ms',
      outputvis ='test_w3oh_nohann_chanbary.ms',
      mode='channel',nchan=-1,start=0,width=1,
@@ -966,6 +1025,7 @@ cvel(vis='test_w3oh_nohann.ms',
      phasecenter='',
      spw='',
      outframe='BARY')
+```
 
 Subtraction in the uv-plane is desirable if continuum emission dominates the source, since deconvolution of the line emission will be more robust if it is not subject to the deconvolution errors of the brighter continuum. There is also a performance benefit since the continuum is nearly the same in each channel of the observation, and it is desirable to avoid repeating its deconvolution in each channel.
 
@@ -995,7 +1055,7 @@ line:
     doppler:
       enable: true
       telescope: meerkat
-      mode: velocity
+      mode: frequency
       frame: lsrk
     uvlin:
       enable: true
