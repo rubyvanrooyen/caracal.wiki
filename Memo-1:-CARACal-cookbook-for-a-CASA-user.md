@@ -84,6 +84,7 @@ caracal -c &lt;config file&gt;.yaml
 </pre>
 </tr>
 </table>
+
 ```
 caracal -c run-meerkat-32k.yml
 
