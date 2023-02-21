@@ -46,13 +46,52 @@ ln -s <path/to/rawdata> ms-orig
 ```
 
 Execute CARACal pipeline
+<table>
+<tr>
+<td>CARACal</td>
+<td>CASA</td>
+</tr>
+
+<tr>
+<td>Run selected workers from CARACal pipeline configuration file</td>
+<td>Execute CASA instructions from CASA environment</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+caracal -c &lt;config file&gt;.yaml -sw &lt;start worker&gt; -ew &lt;end worker&gt;
+</pre>
+<td>
+<pre>
+casa --log2term
+<br>
+CASA &lt;1&gt;: run &lt;script name&gt;.py
+</pre>
+</tr>
+
+<tr>
+<td>After development the CARACal pipeline configuration file can be executed in batch mode</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+caracal -c &lt;config file&gt;.yaml
+</pre>
+<td>
+<pre>
+</pre>
+</tr>
+</table>
 ```
-caracal -c run-g330-32k.yml
+caracal -c run-meerkat-32k.yml
 
 # sw : start-worker
 # ew : end-worker
-caracal -c run-g330-32k.yml -sw general -ew transform__calibrators
+caracal -c run-meerkat-32k.yml -sw general -ew transform__calibrators
 ```
+
 
 ## Building a CARACal config file
 
@@ -88,38 +127,6 @@ import casac
 <br>
 list of CASA commands in sequence
 
-</pre>
-</tr>
-
-<tr>
-<td>Run selected workers from CARACal pipeline configuration file</td>
-<td>Execute CASA instructions from CASA environment</td>
-</tr>
-
-<tr>
-<td>
-<pre>
-caracal -c &lt;config file&gt;.yaml -sw &lt;start worker&gt; -ew &lt;end worker&gt;
-</pre>
-<td>
-<pre>
-casa --log2term
-<br>
-CASA &lt;1&gt;: run &lt;script name&gt;.py
-</pre>
-</tr>
-
-<tr>
-<td>After development the CARACal pipeline configuration file can be executed in batch mode</td>
-</tr>
-
-<tr>
-<td>
-<pre>
-caracal -c &lt;config file&gt;.yaml
-</pre>
-<td>
-<pre>
 </pre>
 </tr>
 
