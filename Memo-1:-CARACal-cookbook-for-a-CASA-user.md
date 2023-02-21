@@ -50,6 +50,21 @@ casa --log2term
 CASA &lt;1&gt;: run &lt;script name&gt;.py
 </pre>
 </tr>
+
+<tr>
+<td>After development the CARACal pipeline configuration file can be executed in batch mode</td>
+</tr>
+
+<tr>
+<td>
+<pre>
+caracal -c &lt;config file&gt;.yaml
+</pre>
+<td>
+<pre>
+</pre>
+</tr>
+
 </table>
 
 
@@ -151,6 +166,11 @@ This step can be a set of Stimela workers or a single worker grouping associated
 Typically include standard shadowing and known RFI channel flagging, removing per antenna auto-correlations, as well as additional bad data channels and time ranges identified for flagging by manual inspection of calibrator data.
 * Finally antenna based or cross calibration
 
+One useful feature of `fixvis` is that it can change the phase center of a MeasurementSet
+```
+fixvis(vis='ngc3256.ms',outpuvis='ngc3256-fixed.ms',field='NGC3256', phasecenter='J2000 10h27m51.6s -43d54m18s')
+```
+`fixvis` as follows will instead re-calculate the (u,v,w) values using the existing phase center in the FIELD table of the MS
 
 ### Extract calibrator data
 Processing calibrators using calibrators-only .MS file
@@ -937,6 +957,17 @@ This script does the following:
 * Do continuum subtraction
 * Determine the rms noise in an emission-free channel for each source.
 * Make a clean data cube for each source using non-interactive clean down to 3 times the measured rms noise
+
+`cvel` is to shift a single spectral window into an output frame. This is done with `mode=’channel’` or `mode='velocity'`.
+cvel(vis='test_w3oh_nohann.ms',
+     outputvis ='test_w3oh_nohann_chanbary.ms',
+     mode='channel',nchan=-1,start=0,width=1,
+     interpolation='linear',
+     phasecenter='',
+     spw='',
+     outframe='BARY')
+
+Subtraction in the uv-plane is desirable if continuum emission dominates the source, since deconvolution of the line emission will be more robust if it is not subject to the deconvolution errors of the brighter continuum. There is also a performance benefit since the continuum is nearly the same in each channel of the observation, and it is desirable to avoid repeating its deconvolution in each channel.
 
 <table>
 <tr>
