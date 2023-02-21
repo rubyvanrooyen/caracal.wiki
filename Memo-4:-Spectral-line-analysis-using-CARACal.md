@@ -7,7 +7,8 @@ i) subtraction of the continuum model visibilities from the field visibilities (
 ii) fitting and subtracting polynomials from the individual real and imaginary visibility spectra (parameter `uvlin` in `mstransform`).
 
 The first method consists of subtracting the MODEL_DATA column from the CORRECTED_DATA column of the .MS files and writes the resulting visibilities in the CORRECTED_DATA column itself.
-Thus, the MODEL_DATA column contains the continuum model to be subtracted. The MODEL_DATA column should have been filled in with the `continuum model resulting from the continuum imaging and self-calibration done by the `selfcal` worker.    
+Thus, the MODEL_DATA column contains the continuum model to be subtracted.
+The MODEL_DATA column should have been filled in with the continuum model resulting from the continuum imaging and self-calibration done by the `selfcal` worker.    
 **Users should therefore be aware that the CORRECTED_DATA column gets overwritten.**
 
 The second continuum subtraction method uses the CASA task MSTRANSFORM. Users can select the order of the fit, the channels that should be included in the fit, and the column that should be considered.
